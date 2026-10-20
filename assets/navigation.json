@@ -1,0 +1,1930 @@
+{
+  "apps": [
+    {
+      "id": "home",
+      "href": "/",
+      "title": "Home",
+      "category": "Paws HQ",
+      "kind": "page",
+      "iconKey": "home",
+      "aliases": [
+        "homepage",
+        "dashboard",
+        "start"
+      ]
+    },
+    {
+      "id": "kb",
+      "href": "/kb/",
+      "title": "Knowledge Base",
+      "category": "Knowledge Base",
+      "kind": "page",
+      "iconKey": "book",
+      "aliases": [
+        "help",
+        "instructions",
+        "how to",
+        "procedures",
+        "policies",
+        "manual"
+      ]
+    },
+    {
+      "id": "kb-activity-procedures-index",
+      "href": "/kb/activity-procedures/",
+      "title": "Activity Procedures",
+      "category": "Knowledge Base",
+      "kind": "page",
+      "iconKey": "book",
+      "section": "Activity Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-activity-procedures-evaluating-dogs-for-group-play-evaluations",
+      "href": "/kb/activity-procedures/Evaluating_Dogs_for_Group_Play_Evaluations",
+      "title": "Evaluating Dogs For Group Play Evaluations",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Activity Procedures",
+      "aliases": [
+        "play group",
+        "playtime",
+        "dog play",
+        "group activities"
+      ]
+    },
+    {
+      "id": "kb-activity-procedures-group-playtimes",
+      "href": "/kb/activity-procedures/Group_Playtimes",
+      "title": "Group Playtimes",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Activity Procedures",
+      "aliases": [
+        "play group",
+        "playtime",
+        "dog play",
+        "group activities"
+      ]
+    },
+    {
+      "id": "kb-activity-procedures-individual-custom-playtimes",
+      "href": "/kb/activity-procedures/Individual__Custom_Playtimes",
+      "title": "Individual Custom Playtimes",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Activity Procedures",
+      "aliases": [
+        "play group",
+        "playtime",
+        "dog play",
+        "group activities"
+      ]
+    },
+    {
+      "id": "kb-activity-procedures-managing-group-play-sessions",
+      "href": "/kb/activity-procedures/Managing_Group_Play_Sessions",
+      "title": "Managing Group Play Sessions",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Activity Procedures",
+      "aliases": [
+        "play group",
+        "playtime",
+        "dog play",
+        "group activities"
+      ]
+    },
+    {
+      "id": "kb-activity-procedures-moving-dog-to-individual-play",
+      "href": "/kb/activity-procedures/Moving_Dog_to_Individual_Play",
+      "title": "Moving Dog To Individual Play",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Activity Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-activity-procedures-pack-pro-training-reminders",
+      "href": "/kb/activity-procedures/Pack_Pro_Training_Reminders",
+      "title": "Pack Pro Training Reminders",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Activity Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-activity-procedures-printing-playlist-and-assigning-play-sessions",
+      "href": "/kb/activity-procedures/Printing_Playlist_and_Assigning_Play_Sessions",
+      "title": "Printing Playlist And Assigning Play Sessions",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Activity Procedures",
+      "aliases": [
+        "play group",
+        "playtime",
+        "dog play",
+        "group activities"
+      ]
+    },
+    {
+      "id": "kb-administrative-procedures-index",
+      "href": "/kb/administrative-procedures/",
+      "title": "Administrative Procedures",
+      "category": "Knowledge Base",
+      "kind": "page",
+      "iconKey": "book",
+      "section": "Administrative Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-administrative-procedures-preferred-vendors-list",
+      "href": "/kb/administrative-procedures/Preferred_Vendors_List",
+      "title": "Preferred Vendors List",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Administrative Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-company-policies-index",
+      "href": "/kb/company-policies/",
+      "title": "Company Policies",
+      "category": "Knowledge Base",
+      "kind": "page",
+      "iconKey": "book",
+      "section": "Company Policies",
+      "aliases": []
+    },
+    {
+      "id": "kb-company-policies-cultivating-a-pawsitive-culture",
+      "href": "/kb/company-policies/Cultivating_a_Pawsitive_Culture_",
+      "title": "Cultivating A Pawsitive Culture",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Company Policies",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-index",
+      "href": "/kb/customer-service-procedures/",
+      "title": "Customer Service Procedures",
+      "category": "Knowledge Base",
+      "kind": "page",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-adding-a-service-addon-to-an-existing-grooming-service",
+      "href": "/kb/customer-service-procedures/Adding_a_Service_Addon_to_an_Existing_Grooming_Service",
+      "title": "Adding A Service Addon To An Existing Grooming Service",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": [
+        "grooming",
+        "bathing",
+        "bath",
+        "haircut"
+      ]
+    },
+    {
+      "id": "kb-customer-service-procedures-bad-words-better-replacements",
+      "href": "/kb/customer-service-procedures/Bad_Words__Better_Replacements",
+      "title": "Bad Words Better Replacements",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-booking-grooming-appointments",
+      "href": "/kb/customer-service-procedures/Booking_Grooming_Appointments",
+      "title": "Booking Grooming Appointments",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": [
+        "grooming",
+        "bathing",
+        "bath",
+        "haircut"
+      ]
+    },
+    {
+      "id": "kb-customer-service-procedures-booking-reservations-boarding-and-daycare",
+      "href": "/kb/customer-service-procedures/Booking_Reservations_Boarding_and_Daycare",
+      "title": "Booking Reservations Boarding And Daycare",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": [
+        "overnight stay",
+        "boarding",
+        "day care",
+        "daycare"
+      ]
+    },
+    {
+      "id": "kb-customer-service-procedures-booking-a-first-day-of-daycare",
+      "href": "/kb/customer-service-procedures/Booking_a_First_Day_of_Daycare",
+      "title": "Booking A First Day Of Daycare",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": [
+        "day care",
+        "daycare"
+      ]
+    },
+    {
+      "id": "kb-customer-service-procedures-checking-out-pets",
+      "href": "/kb/customer-service-procedures/Checking_Out_Pets",
+      "title": "Checking Out Pets",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": [
+        "check in",
+        "checking in",
+        "arrivals",
+        "drop off",
+        "check out",
+        "checking out",
+        "departures",
+        "pick up"
+      ]
+    },
+    {
+      "id": "kb-customer-service-procedures-checking-responding-to-emails-and-updating-immunization-records",
+      "href": "/kb/customer-service-procedures/Checking__Responding_to_Emails_and_Updating_Immunization_Records",
+      "title": "Checking Responding To Emails And Updating Immunization Records",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": [
+        "check in",
+        "checking in",
+        "arrivals",
+        "drop off"
+      ]
+    },
+    {
+      "id": "kb-customer-service-procedures-day-care-arrivals-checkin-at-front-desk",
+      "href": "/kb/customer-service-procedures/Day_Care_Arrivals_CheckIn_at_Front_Desk",
+      "title": "Day Care Arrivals Checkin At Front Desk",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": [
+        "check in",
+        "checking in",
+        "arrivals",
+        "drop off"
+      ]
+    },
+    {
+      "id": "kb-customer-service-procedures-dropoff-and-pickup-times",
+      "href": "/kb/customer-service-procedures/DropOff_and_PickUp_Times",
+      "title": "Dropoff And Pickup Times",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-fecal-test-result-chart",
+      "href": "/kb/customer-service-procedures/Fecal_Test_Result_Chart",
+      "title": "Fecal Test Result Chart",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-filing-and-pulling-daycare-room-cards",
+      "href": "/kb/customer-service-procedures/Filing_and_Pulling_Daycare_Room_Cards",
+      "title": "Filing And Pulling Daycare Room Cards",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": [
+        "day care",
+        "daycare"
+      ]
+    },
+    {
+      "id": "kb-customer-service-procedures-front-desk-receives-inquiry-and-the-reservation-specialist-in-unavailable",
+      "href": "/kb/customer-service-procedures/Front_Desk_Receives_Inquiry_and_the_Reservation_Specialist_in_Unavailable",
+      "title": "Front Desk Receives Inquiry And The Reservation Specialist In Unavailable",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-gratuity-tips-overview",
+      "href": "/kb/customer-service-procedures/Gratuity_Tips_Overview",
+      "title": "Gratuity Tips Overview",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-late-checkout-fees",
+      "href": "/kb/customer-service-procedures/Late_Checkout_Fees",
+      "title": "Late Checkout Fees",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": [
+        "check out",
+        "checking out",
+        "departures",
+        "pick up"
+      ]
+    },
+    {
+      "id": "kb-customer-service-procedures-lodging-arrivals-checkin-at-front-desk",
+      "href": "/kb/customer-service-procedures/Lodging_Arrivals_CheckIn_at_Front_Desk",
+      "title": "Lodging Arrivals Checkin At Front Desk",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": [
+        "check in",
+        "checking in",
+        "arrivals",
+        "drop off"
+      ]
+    },
+    {
+      "id": "kb-customer-service-procedures-long-term-stays",
+      "href": "/kb/customer-service-procedures/Long_Term_Stays",
+      "title": "Long Term Stays",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-making-notes-on-reservation-appointment-or-service",
+      "href": "/kb/customer-service-procedures/Making_Notes_on_Reservation_Appointment_or_Service",
+      "title": "Making Notes On Reservation Appointment Or Service",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-opg-fecal-processing-guide",
+      "href": "/kb/customer-service-procedures/OPG_Fecal_Processing_Guide",
+      "title": "Opg Fecal Processing Guide",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-phone-calls",
+      "href": "/kb/customer-service-procedures/Phone_Calls",
+      "title": "Phone Calls",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": [
+        "phone",
+        "calling",
+        "telephone"
+      ]
+    },
+    {
+      "id": "kb-customer-service-procedures-printing-a-room-card",
+      "href": "/kb/customer-service-procedures/Printing_a_Room_Card",
+      "title": "Printing A Room Card",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-printing-an-id-collar",
+      "href": "/kb/customer-service-procedures/Printing_an_ID_Collar",
+      "title": "Printing An Id Collar",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-providing-excellent-customer-service",
+      "href": "/kb/customer-service-procedures/Providing_Excellent_Customer_Service",
+      "title": "Providing Excellent Customer Service",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-reception-tasks-before-opening",
+      "href": "/kb/customer-service-procedures/Reception_Tasks_Before_Opening",
+      "title": "Reception Tasks Before Opening",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-review-audit-invoices",
+      "href": "/kb/customer-service-procedures/Review__Audit_Invoices",
+      "title": "Review Audit Invoices",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-room-assignments-and-size-requirements",
+      "href": "/kb/customer-service-procedures/Room_Assignments_and_Size_Requirements",
+      "title": "Room Assignments And Size Requirements",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-taking-a-message",
+      "href": "/kb/customer-service-procedures/Taking_a_Message",
+      "title": "Taking A Message",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-customer-service-procedures-understanding-store-credit-and-deposits",
+      "href": "/kb/customer-service-procedures/Understanding_Store_Credit_and_Deposits",
+      "title": "Understanding Store Credit And Deposits",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Customer Service Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-facility-maintenance-procedures-index",
+      "href": "/kb/facility-maintenance-procedures/",
+      "title": "Facility Maintenance Procedures",
+      "category": "Knowledge Base",
+      "kind": "page",
+      "iconKey": "book",
+      "section": "Facility Maintenance Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-facility-maintenance-procedures-approved-cleaners-chemicals",
+      "href": "/kb/facility-maintenance-procedures/Approved_Cleaners__Chemicals",
+      "title": "Approved Cleaners Chemicals",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Facility Maintenance Procedures",
+      "aliases": [
+        "cleaning",
+        "sanitizing",
+        "disinfecting"
+      ]
+    },
+    {
+      "id": "kb-gingr-procedures-index",
+      "href": "/kb/gingr-procedures/",
+      "title": "Gingr Procedures",
+      "category": "Knowledge Base",
+      "kind": "page",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-gingr-procedures-adding-new-client-or-pet-to-gingr",
+      "href": "/kb/gingr-procedures/Adding_New_Client_or_Pet_to_Gingr",
+      "title": "Adding New Client Or Pet To Gingr",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-gingr-procedures-daycare-punchcards-overview",
+      "href": "/kb/gingr-procedures/Daycare_Punchcards_Overview",
+      "title": "Daycare Punchcards Overview",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": [
+        "day care",
+        "daycare"
+      ]
+    },
+    {
+      "id": "kb-gingr-procedures-deactivating-a-pet",
+      "href": "/kb/gingr-procedures/Deactivating_a_Pet",
+      "title": "Deactivating A Pet",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-gingr-procedures-editing-or-entering-information-on-a-profile-including-feeding-and-medication-instructions",
+      "href": "/kb/gingr-procedures/Editing_or_Entering_Information_on_a_Profile_Including_Feeding_and_Medication_Instructions",
+      "title": "Editing Or Entering Information On A Profile Including Feeding And Medication Instructions",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": [
+        "medicine",
+        "meds",
+        "pills",
+        "giving medication",
+        "food",
+        "meals",
+        "feeding",
+        "breakfast",
+        "dinner"
+      ]
+    },
+    {
+      "id": "kb-gingr-procedures-facility-calendar-overview",
+      "href": "/kb/gingr-procedures/Facility_Calendar_Overview",
+      "title": "Facility Calendar Overview",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": [
+        "calendar",
+        "peak dates",
+        "holiday dates"
+      ]
+    },
+    {
+      "id": "kb-gingr-procedures-gingr-dashboard-overview",
+      "href": "/kb/gingr-procedures/Gingr__Dashboard_Overview",
+      "title": "Gingr Dashboard Overview",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-gingr-procedures-gingr-email-confirmations-and-reminders-overview",
+      "href": "/kb/gingr-procedures/Gingr__Email_Confirmations_and_Reminders_Overview",
+      "title": "Gingr Email Confirmations And Reminders Overview",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-gingr-procedures-gingr-viewing-user-history-and-outgoing-email-log",
+      "href": "/kb/gingr-procedures/Gingr__Viewing_User_History_and_Outgoing_Email_Log",
+      "title": "Gingr Viewing User History And Outgoing Email Log",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-gingr-procedures-icons-gingr",
+      "href": "/kb/gingr-procedures/Icons__Gingr",
+      "title": "Icons Gingr",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-gingr-procedures-lodging-calendar-overview",
+      "href": "/kb/gingr-procedures/Lodging_Calendar_Overview",
+      "title": "Lodging Calendar Overview",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": [
+        "calendar",
+        "peak dates",
+        "holiday dates"
+      ]
+    },
+    {
+      "id": "kb-gingr-procedures-making-animal-or-owner-notes",
+      "href": "/kb/gingr-procedures/Making_Animal_or_Owner_Notes",
+      "title": "Making Animal Or Owner Notes",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-gingr-procedures-making-recurring-or-multiple-reservations-or-appointments-at-once",
+      "href": "/kb/gingr-procedures/Making_Recurring_or_Multiple_Reservations_or_Appointments_at_Once",
+      "title": "Making Recurring Or Multiple Reservations Or Appointments At Once",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-gingr-procedures-pulling-up-daycare-list-and-arrival-and-departure-reports",
+      "href": "/kb/gingr-procedures/Pulling_Up_Daycare_List_and_Arrival_and_Departure_Reports",
+      "title": "Pulling Up Daycare List And Arrival And Departure Reports",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": [
+        "check in",
+        "checking in",
+        "arrivals",
+        "drop off",
+        "check out",
+        "checking out",
+        "departures",
+        "pick up",
+        "day care",
+        "daycare"
+      ]
+    },
+    {
+      "id": "kb-gingr-procedures-pulling-up-service-reports",
+      "href": "/kb/gingr-procedures/Pulling_Up_Service_Reports",
+      "title": "Pulling Up Service Reports",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Gingr Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-health-first-aid-index",
+      "href": "/kb/health-first-aid/",
+      "title": "Health First Aid",
+      "category": "Knowledge Base",
+      "kind": "page",
+      "iconKey": "book",
+      "section": "Health First Aid",
+      "aliases": []
+    },
+    {
+      "id": "kb-health-first-aid-acute-colitis-in-dogs",
+      "href": "/kb/health-first-aid/Acute_Colitis_in_Dogs",
+      "title": "Acute Colitis In Dogs",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Health First Aid",
+      "aliases": []
+    },
+    {
+      "id": "kb-health-first-aid-dog-stool-chart",
+      "href": "/kb/health-first-aid/Dog_Stool_Chart",
+      "title": "Dog Stool Chart",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Health First Aid",
+      "aliases": [
+        "poop",
+        "stool",
+        "bowel movements"
+      ]
+    },
+    {
+      "id": "kb-health-first-aid-signs-of-bloat",
+      "href": "/kb/health-first-aid/Signs_of_Bloat",
+      "title": "Signs Of Bloat",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Health First Aid",
+      "aliases": []
+    },
+    {
+      "id": "kb-other-index",
+      "href": "/kb/other/",
+      "title": "Other",
+      "category": "Knowledge Base",
+      "kind": "page",
+      "iconKey": "book",
+      "section": "Other",
+      "aliases": []
+    },
+    {
+      "id": "kb-other-2026-peak-rate-calendar",
+      "href": "/kb/other/2026_Peak_Rate_Calendar",
+      "title": "2026 Peak Rate Calendar",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Other",
+      "aliases": [
+        "calendar",
+        "peak dates",
+        "holiday dates"
+      ]
+    },
+    {
+      "id": "kb-other-2027-peak-rate-calendar",
+      "href": "/kb/other/2027_Peak_Rate_Calendar",
+      "title": "2027 Peak Rate Calendar",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Other",
+      "aliases": [
+        "calendar",
+        "peak dates",
+        "holiday dates"
+      ]
+    },
+    {
+      "id": "kb-other-common-dog-breeds",
+      "href": "/kb/other/Common_Dog_Breeds",
+      "title": "Common Dog Breeds",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Other",
+      "aliases": []
+    },
+    {
+      "id": "kb-other-lodging-area-map",
+      "href": "/kb/other/Lodging_Area_Map",
+      "title": "Lodging Area Map",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Other",
+      "aliases": [
+        "floor plan",
+        "building map",
+        "room locations",
+        "kennel map"
+      ]
+    },
+    {
+      "id": "kb-other-our-mission",
+      "href": "/kb/other/Our_Mission",
+      "title": "Our Mission",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Other",
+      "aliases": []
+    },
+    {
+      "id": "kb-other-paws-terminology",
+      "href": "/kb/other/Paws_Terminology",
+      "title": "Paws Terminology",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Other",
+      "aliases": []
+    },
+    {
+      "id": "kb-other-pet-handling-basics",
+      "href": "/kb/other/Pet_Handling_Basics",
+      "title": "Pet Handling Basics",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Other",
+      "aliases": []
+    },
+    {
+      "id": "kb-other-staff-scheduling",
+      "href": "/kb/other/Staff_Scheduling",
+      "title": "Staff Scheduling",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Other",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-index",
+      "href": "/kb/petcare-procedures/",
+      "title": "Petcare Procedures",
+      "category": "Knowledge Base",
+      "kind": "page",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-bedtime-story-tuckin",
+      "href": "/kb/petcare-procedures/Bedtime_Story_Tuckin",
+      "title": "Bedtime Story Tuckin",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-cleaning-up-diarrhea-andor-vomit",
+      "href": "/kb/petcare-procedures/Cleaning_Up_Diarrhea_andor_Vomit",
+      "title": "Cleaning Up Diarrhea Andor Vomit",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": [
+        "cleaning",
+        "sanitizing",
+        "disinfecting",
+        "throwing up",
+        "vomiting",
+        "sick dog",
+        "loose stool",
+        "diarrhea",
+        "upset stomach"
+      ]
+    },
+    {
+      "id": "kb-petcare-procedures-completing-eliminations-and-walks",
+      "href": "/kb/petcare-procedures/Completing_Eliminations_and_Walks",
+      "title": "Completing Eliminations And Walks",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-completing-laundry",
+      "href": "/kb/petcare-procedures/Completing_Laundry",
+      "title": "Completing Laundry",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-creating-an-incident-report",
+      "href": "/kb/petcare-procedures/Creating_an_Incident_Report",
+      "title": "Creating An Incident Report",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-daily-cleaning-for-east-west-outside-west-and-inbetween",
+      "href": "/kb/petcare-procedures/Daily_Cleaning_for_East_West_Outside_West_and_InBetween",
+      "title": "Daily Cleaning For East West Outside West And Inbetween",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": [
+        "cleaning",
+        "sanitizing",
+        "disinfecting"
+      ]
+    },
+    {
+      "id": "kb-petcare-procedures-daycare-and-boarding-lunches-gourmet-treats",
+      "href": "/kb/petcare-procedures/Daycare_and_Boarding_Lunches__Gourmet_Treats",
+      "title": "Daycare And Boarding Lunches Gourmet Treats",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": [
+        "overnight stay",
+        "boarding",
+        "day care",
+        "daycare"
+      ]
+    },
+    {
+      "id": "kb-petcare-procedures-departure-assessment",
+      "href": "/kb/petcare-procedures/Departure_Assessment",
+      "title": "Departure Assessment",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": [
+        "check out",
+        "checking out",
+        "departures",
+        "pick up"
+      ]
+    },
+    {
+      "id": "kb-petcare-procedures-dilution-of-cleaning-solutions",
+      "href": "/kb/petcare-procedures/Dilution_of_Cleaning_Solutions",
+      "title": "Dilution Of Cleaning Solutions",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": [
+        "cleaning",
+        "sanitizing",
+        "disinfecting"
+      ]
+    },
+    {
+      "id": "kb-petcare-procedures-filling-out-room-cards",
+      "href": "/kb/petcare-procedures/Filling_Out_Room_Cards",
+      "title": "Filling Out Room Cards",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-group-play-restrictions",
+      "href": "/kb/petcare-procedures/Group_Play_Restrictions",
+      "title": "Group Play Restrictions",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": [
+        "play group",
+        "playtime",
+        "dog play",
+        "group activities"
+      ]
+    },
+    {
+      "id": "kb-petcare-procedures-guest-restrictions",
+      "href": "/kb/petcare-procedures/Guest_Restrictions",
+      "title": "Guest Restrictions",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-handling-stool",
+      "href": "/kb/petcare-procedures/Handling_Stool",
+      "title": "Handling Stool",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": [
+        "poop",
+        "stool",
+        "bowel movements"
+      ]
+    },
+    {
+      "id": "kb-petcare-procedures-looking-tour-ready",
+      "href": "/kb/petcare-procedures/Looking_Tour_Ready",
+      "title": "Looking Tour Ready",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-performing-a-wellness-check",
+      "href": "/kb/petcare-procedures/Performing_a_Wellness_Check",
+      "title": "Performing A Wellness Check",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-place-soiled-bedding-in-laundry",
+      "href": "/kb/petcare-procedures/Place_Soiled_Bedding_in_Laundry",
+      "title": "Place Soiled Bedding In Laundry",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-preparing-am-pm-feeds",
+      "href": "/kb/petcare-procedures/Preparing_AM__PM_Feeds",
+      "title": "Preparing Am Pm Feeds",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": [
+        "food",
+        "meals",
+        "feeding",
+        "breakfast",
+        "dinner"
+      ]
+    },
+    {
+      "id": "kb-petcare-procedures-preparing-suites-for-arrivals",
+      "href": "/kb/petcare-procedures/Preparing_Suites_for_Arrivals",
+      "title": "Preparing Suites For Arrivals",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": [
+        "check in",
+        "checking in",
+        "arrivals",
+        "drop off"
+      ]
+    },
+    {
+      "id": "kb-petcare-procedures-pull-luggage-for-departing-guests-aka-appointment-notes",
+      "href": "/kb/petcare-procedures/Pull_Luggage_for_Departing_Guests_aka_Appointment_Notes",
+      "title": "Pull Luggage For Departing Guests Aka Appointment Notes",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-required-vaccinations-policy",
+      "href": "/kb/petcare-procedures/Required_Vaccinations_Policy",
+      "title": "Required Vaccinations Policy",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": [
+        "vaccines",
+        "shots",
+        "vaccinations"
+      ]
+    },
+    {
+      "id": "kb-petcare-procedures-sanitize-outdoor-areas",
+      "href": "/kb/petcare-procedures/Sanitize_Outdoor_Areas",
+      "title": "Sanitize Outdoor Areas",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": [
+        "cleaning",
+        "sanitizing",
+        "disinfecting"
+      ]
+    },
+    {
+      "id": "kb-petcare-procedures-serving-food-and-medications-to-guests-and-refilling-water",
+      "href": "/kb/petcare-procedures/Serving_Food_and_Medications_to_Guests_and_Refilling_Water",
+      "title": "Serving Food And Medications To Guests And Refilling Water",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": [
+        "medicine",
+        "meds",
+        "pills",
+        "giving medication",
+        "food",
+        "meals",
+        "feeding",
+        "breakfast",
+        "dinner"
+      ]
+    },
+    {
+      "id": "kb-petcare-procedures-social-media-posts",
+      "href": "/kb/petcare-procedures/Social_Media_Posts",
+      "title": "Social Media Posts",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-taking-and-sending-pictures",
+      "href": "/kb/petcare-procedures/Taking_and_Sending_Pictures",
+      "title": "Taking And Sending Pictures",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "kb-petcare-procedures-washing-dishes",
+      "href": "/kb/petcare-procedures/Washing_Dishes",
+      "title": "Washing Dishes",
+      "category": "Knowledge Base",
+      "kind": "article",
+      "iconKey": "book",
+      "section": "Petcare Procedures",
+      "aliases": []
+    },
+    {
+      "id": "occupied-runs",
+      "href": "/occupied-runs",
+      "title": "Occupied Runs",
+      "category": "Front Desk",
+      "kind": "page",
+      "iconKey": "building",
+      "aliases": [
+        "occupied rooms",
+        "kennels",
+        "run cards",
+        "room cards",
+        "boarding rooms"
+      ]
+    },
+    {
+      "id": "tours",
+      "href": "/tours",
+      "title": "Tours",
+      "category": "Front Desk",
+      "kind": "page",
+      "iconKey": "calendar",
+      "aliases": [
+        "tour schedule",
+        "visits",
+        "facility tour",
+        "tour appointments"
+      ]
+    },
+    {
+      "id": "follow-up-calls",
+      "href": "/follow-up-calls",
+      "title": "Client Follow-Up Calls",
+      "category": "Front Desk",
+      "kind": "page",
+      "iconKey": "phone",
+      "aliases": [
+        "client calls",
+        "phone calls",
+        "new customer follow up",
+        "new client follow up"
+      ]
+    },
+    {
+      "id": "grooming-price-list",
+      "href": "/grooming-price-list",
+      "title": "Grooming Price List",
+      "category": "Front Desk",
+      "kind": "page",
+      "iconKey": "scissors",
+      "aliases": [
+        "grooming prices",
+        "grooming cost",
+        "haircut prices",
+        "bath prices",
+        "groomer prices"
+      ]
+    },
+    {
+      "id": "boarding-base-rates",
+      "href": "/boarding-base-rates",
+      "title": "Dog Boarding Base Rates",
+      "category": "Front Desk",
+      "kind": "page",
+      "iconKey": "tag",
+      "aliases": [
+        "boarding prices",
+        "boarding cost",
+        "kennel cost",
+        "breed prices",
+        "overnight prices"
+      ]
+    },
+    {
+      "id": "training",
+      "href": "/training",
+      "title": "Dog Training",
+      "category": "Pet Care & Training",
+      "kind": "page",
+      "iconKey": "training",
+      "aliases": [
+        "training log",
+        "training sessions",
+        "dog lessons",
+        "training notes"
+      ]
+    },
+    {
+      "id": "potential-training-clients",
+      "href": "/potential-training-clients",
+      "title": "Potential Training Clients",
+      "category": "Pet Care & Training",
+      "kind": "page",
+      "iconKey": "users",
+      "aliases": [
+        "training leads",
+        "prospective training clients",
+        "training inquiries",
+        "interested in training"
+      ]
+    },
+    {
+      "id": "dog-licenses",
+      "href": "/dog-licenses",
+      "title": "Dog Licenses",
+      "category": "Pet Care & Training",
+      "kind": "page",
+      "iconKey": "badge",
+      "aliases": [
+        "dog licence",
+        "dog license",
+        "dog licenses",
+        "dog licences",
+        "dog tags",
+        "license tracking"
+      ]
+    },
+    {
+      "id": "k9-cough",
+      "href": "/k9-cough",
+      "title": "K9 Cough",
+      "category": "Pet Care & Training",
+      "kind": "page",
+      "iconKey": "health",
+      "aliases": [
+        "kennel cough",
+        "sick dogs",
+        "cough",
+        "canine cough",
+        "illness tracking"
+      ]
+    },
+    {
+      "id": "vet-cheat-sheet",
+      "href": "/vet-cheat-sheet",
+      "title": "Vet Cheat Sheet",
+      "category": "Pet Care & Training",
+      "kind": "page",
+      "iconKey": "medical",
+      "aliases": [
+        "veterinarian",
+        "veterinary contacts",
+        "vet phone numbers",
+        "animal hospital"
+      ]
+    },
+    {
+      "id": "marketing-initiatives",
+      "href": "/marketing-initiatives",
+      "title": "Marketing Initiatives",
+      "category": "Marketing & Outreach",
+      "kind": "page",
+      "iconKey": "megaphone",
+      "aliases": [
+        "advertising",
+        "promotions",
+        "marketing projects",
+        "outreach ideas"
+      ]
+    },
+    {
+      "id": "biscuit-baskets",
+      "href": "/biscuit-baskets",
+      "title": "Biscuit Baskets",
+      "category": "Marketing & Outreach",
+      "kind": "page",
+      "iconKey": "gift",
+      "aliases": [
+        "biscuit delivery",
+        "basket visits",
+        "business visits",
+        "biscuit outreach"
+      ]
+    },
+    {
+      "id": "realtor-info",
+      "href": "/realtor-info",
+      "title": "Realtor Info",
+      "category": "Marketing & Outreach",
+      "kind": "page",
+      "iconKey": "building",
+      "aliases": [
+        "real estate agents",
+        "realtors",
+        "realtor contacts"
+      ]
+    },
+    {
+      "id": "end-of-day",
+      "href": "/end-of-day",
+      "title": "End Of Day",
+      "category": "Office & Team",
+      "kind": "page",
+      "iconKey": "clipboard",
+      "aliases": [
+        "end of day",
+        "eod",
+        "closing sheet",
+        "cash sheet",
+        "cash",
+        "cash drawer",
+        "drawer",
+        "deposit",
+        "closing",
+        "daily cash count"
+      ]
+    },
+    {
+      "id": "gift-cards",
+      "href": "/gift-cards",
+      "title": "Gift Cards",
+      "category": "Office & Team",
+      "kind": "page",
+      "iconKey": "gift",
+      "aliases": [
+        "gift card",
+        "gift certificate",
+        "certificate number",
+        "gift balance",
+        "redeem gift card"
+      ]
+    },
+    {
+      "id": "suggestions",
+      "href": "/suggestions",
+      "title": "Suggestions",
+      "category": "Office & Team",
+      "kind": "page",
+      "iconKey": "bulb",
+      "aliases": [
+        "suggestion box",
+        "ideas",
+        "feedback",
+        "improvements"
+      ]
+    },
+    {
+      "id": "settings",
+      "href": "/settings",
+      "title": "Settings",
+      "category": "Paws HQ",
+      "kind": "page",
+      "iconKey": "settings",
+      "aliases": [
+        "preferences",
+        "appearance",
+        "theme",
+        "dark mode",
+        "light mode"
+      ]
+    },
+    {
+      "id": "quick-access-run-cards-today",
+      "href": "/#quick-access-run-cards-today",
+      "title": "Run Cards Today",
+      "kind": "action",
+      "iconKey": "clipboard",
+      "aliases": [
+        "run cards",
+        "run cards today",
+        "today room cards",
+        "today kennel cards",
+        "today run sheets",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Run Cards",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-run-cards-tomorrow",
+      "href": "/#quick-access-run-cards-tomorrow",
+      "title": "Run Cards Tomorrow",
+      "kind": "action",
+      "iconKey": "clipboard",
+      "aliases": [
+        "run cards",
+        "run cards tomorrow",
+        "tomorrow room cards",
+        "tomorrow kennel cards",
+        "tomorrow run sheets",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Run Cards",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-tip-log",
+      "href": "https://drive.google.com/file/d/1sFI_KVLiKANgpnrbv60cjCWwp-Nk6ObL/view?usp=sharing",
+      "title": "Tip Log",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "tips",
+        "tip sheet",
+        "gratuities",
+        "printable tip log",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-laundry-log",
+      "href": "https://drive.google.com/file/d/1ip-FBeIqNSfJ1m2qYux53hsD9Bk9PO7Y/view?usp=sharing",
+      "title": "Laundry Log",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "laundry",
+        "washing",
+        "laundry sheet",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-tour-questionarre",
+      "href": "https://drive.google.com/file/d/1PT7kgFB_94RhGC0lPQF24eJaYcR7k8EQ/view",
+      "title": "Tour Questionarre",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "tour questionnaire",
+        "tour questions",
+        "tour form",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-special-instructions-sheet",
+      "href": "https://drive.google.com/file/d/15RDnjZpk3rtYkSodfJ03bs7rTe5e6hgQ/view?usp=sharing",
+      "title": "Special Instructions Sheet",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "special instructions",
+        "care instructions",
+        "special care form",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-daily-grooming-checklist",
+      "href": "https://drive.google.com/file/d/1Jyp4bV11QlQzxvfcNEUQuLbBSgy2EWO2/view?usp=sharing",
+      "title": "Daily Grooming Checklist",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "daily grooming checklist",
+        "groomer checklist",
+        "bath checklist",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-first-day-sheet",
+      "href": "https://drive.google.com/file/d/1pr2JltnxBUMcHz4896G2ru8bccbaQBzT/view?usp=sharing",
+      "title": "First Day Sheet",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "first day",
+        "first visit",
+        "new dog form",
+        "daycare first day",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-dog-suite-list",
+      "href": "https://drive.google.com/file/d/11yNq_dr0Z4AfemVuUIaIqoXGrzN1OpNX/view?usp=sharing",
+      "title": "Dog Suite List",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "dog suites",
+        "suite list",
+        "lodging rooms",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-grooming-notes-for-customer",
+      "href": "https://drive.google.com/file/d/1zbASc8d5NJ5gj3_eFa957QOi1GT3oucc/view?usp=sharing",
+      "title": "Grooming Notes for Customer",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "grooming notes",
+        "groomer notes",
+        "customer grooming handout",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-confirmation-call-checklist",
+      "href": "https://drive.google.com/file/d/1602YWCwIQrVCpynxISkp2R6NUpO2rjw_/view?usp=sharing",
+      "title": "Confirmation Call Checklist",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "confirmation calls",
+        "reservation phone calls",
+        "call checklist",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-sop-document",
+      "href": "https://docs.google.com/document/d/1JRANZc4CzA8ErFQcFh5rccNxpxRUmjpyePS4XNft56A/edit",
+      "title": "SOP Document",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "sop",
+        "standard operating procedures",
+        "procedures document",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-incident-policy",
+      "href": "https://docs.google.com/document/d/1WFEXrs88nvsbr07KGiRI0s1bLho7vuJqL0Y5yrbPvJE/edit?usp=sharing",
+      "title": "Incident Policy",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "incident policy",
+        "accident policy",
+        "incident response",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-employment-application-form",
+      "href": "https://drive.google.com/file/d/1ppXMocTA0BSM80ySX8mKtPdqMX_pXX8y/view?usp=sharing",
+      "title": "Employment Application Form",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "job application",
+        "employment form",
+        "hiring",
+        "apply for job",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-room-screws-tracking-sheet",
+      "href": "https://drive.google.com/file/d/1Z9OEsOYVQTpXXeYG7aSBcJQpa3z1d1A4/view?usp=sharing",
+      "title": "Room Screws Tracking Sheet",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "room screws",
+        "kennel screws",
+        "maintenance tracking",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-printables-employee-handbook",
+      "href": "https://docs.google.com/document/d/1GXQzlerwv9_1QMXQ_MrTLVDU6LEZVliI/edit?usp=drive_link&ouid=116959091218697574983&rtpof=true&sd=true",
+      "title": "Employee Handbook",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "employee handbook",
+        "staff handbook",
+        "team handbook",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-price-sheets-dog-boarding",
+      "href": "https://drive.google.com/file/d/1cG5NAn6Iv7dsg32zrleyg7U9h6-5RgaB/view?usp=sharing",
+      "title": "Dog Boarding",
+      "kind": "resource",
+      "iconKey": "tag",
+      "aliases": [
+        "dog boarding prices",
+        "boarding price sheet",
+        "kennel rates",
+        "price sheets",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Price Sheets",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-price-sheets-doggie-daycare",
+      "href": "https://drive.google.com/file/d/1hb4-gVXSY5tIsZoLcDotMW7L63PJW_vB/view?usp=sharing",
+      "title": "Doggie Daycare",
+      "kind": "resource",
+      "iconKey": "tag",
+      "aliases": [
+        "daycare prices",
+        "doggie daycare cost",
+        "day care rates",
+        "price sheets",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Price Sheets",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-price-sheets-dog-activities",
+      "href": "https://drive.google.com/file/d/1bq-HBBHsXpC2W9-nDvlIt8t8P4NJGYOt/view?usp=sharing",
+      "title": "Dog Activities",
+      "kind": "resource",
+      "iconKey": "tag",
+      "aliases": [
+        "activities prices",
+        "playtime cost",
+        "dog activities menu",
+        "price sheets",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Price Sheets",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-price-sheets-cat-boarding",
+      "href": "https://drive.google.com/file/d/1dyYd6AOP9LR145cmDIyrB0mJIHgqtJpU/view?usp=sharing",
+      "title": "Cat Boarding",
+      "kind": "resource",
+      "iconKey": "tag",
+      "aliases": [
+        "cat boarding prices",
+        "cat rates",
+        "cat hotel cost",
+        "price sheets",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Price Sheets",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-price-sheets-puppy",
+      "href": "https://drive.google.com/file/d/1F7cf9fii9WgLfJ9KqoNdFzblJAdytPP9/view?usp=sharing",
+      "title": "Puppy",
+      "kind": "resource",
+      "iconKey": "tag",
+      "aliases": [
+        "puppy prices",
+        "puppy rates",
+        "puppy menu",
+        "price sheets",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Price Sheets",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-info-sheets-fecal-parasite-guide",
+      "href": "https://drive.google.com/file/d/1ZKL_YUcSqKzXYVnySPrFrYviVtVL8xpY/view?usp=sharing",
+      "title": "Fecal Parasite Guide",
+      "kind": "resource",
+      "iconKey": "book",
+      "aliases": [
+        "fecal parasites",
+        "poop parasites",
+        "worms",
+        "parasite guide",
+        "info sheets",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Info Sheets",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-info-sheets-opg-fecal-processing-guide",
+      "href": "https://drive.google.com/file/d/1DAuAU67wSLoFOBymbfDqjyTVMvjPrfHE/view?usp=sharing",
+      "title": "OPG Fecal Processing Guide",
+      "kind": "resource",
+      "iconKey": "book",
+      "aliases": [
+        "opg",
+        "fecal processing",
+        "poop sample",
+        "stool sample",
+        "info sheets",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Info Sheets",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-info-sheets-dog-space-requirements",
+      "href": "https://drive.google.com/file/d/15FqaC_bL0THnrLrFkS_mCSwPlgGyVo8C/view?pli=1",
+      "title": "Dog Space Requirements",
+      "kind": "resource",
+      "iconKey": "book",
+      "aliases": [
+        "dog space requirements",
+        "kennel sizes",
+        "room sizes",
+        "space guide",
+        "info sheets",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Info Sheets",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-info-sheets-2027-peak-calendar",
+      "href": "https://drive.google.com/file/d/13ip0-osgZkXXvEECdElvpjKjHt90WReE/view?usp=sharing",
+      "title": "2027 Peak Calendar",
+      "kind": "resource",
+      "iconKey": "book",
+      "aliases": [
+        "2027 peak calendar",
+        "2027 holiday dates",
+        "peak dates",
+        "info sheets",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Info Sheets",
+      "quickAccess": true
+    },
+    {
+      "id": "quick-access-info-sheets-career-advancement-chart",
+      "href": "https://docs.google.com/spreadsheets/d/1_Y2wKwY1z2cbr2CVOmFpKPcpBvAszQyCpQNRy3CUTAo/edit?gid=1607750651#gid=1607750651",
+      "title": "Career Advancement Chart",
+      "kind": "resource",
+      "iconKey": "book",
+      "aliases": [
+        "career chart",
+        "career advancement",
+        "career progression",
+        "employee levels",
+        "promotions",
+        "career ladder",
+        "info sheets",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Info Sheets",
+      "quickAccess": true
+    }
+  ],
+  "categories": [
+    {
+      "id": "front-desk",
+      "title": "Front Desk"
+    },
+    {
+      "id": "pet-care",
+      "title": "Pet Care & Training"
+    },
+    {
+      "id": "outreach",
+      "title": "Marketing & Outreach"
+    },
+    {
+      "id": "office",
+      "title": "Office & Team"
+    },
+    {
+      "id": "knowledge-base",
+      "title": "Knowledge Base"
+    }
+  ],
+  "source": "partials/sidebar.html",
+  "sources": [
+    "partials/sidebar.html",
+    "index.html#quickAccessControls"
+  ],
+  "mode": "production",
+  "pinned": [
+    "home",
+    "tours",
+    "occupied-runs",
+    "end-of-day",
+    "kb"
+  ]
+}
