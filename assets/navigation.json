@@ -1736,6 +1736,23 @@
       "quickAccess": true
     },
     {
+      "id": "quick-access-printables-front-desk-daily-task-list",
+      "href": "https://drive.google.com/file/d/1Wz4nSG-z1i8Dtj_FZERovrEF3vJtgki3/view?usp=sharing",
+      "title": "Front Desk Daily Task List",
+      "kind": "resource",
+      "iconKey": "print",
+      "aliases": [
+        "front desk checklist",
+        "daily checklist",
+        "reception tasks",
+        "printables",
+        "quick access"
+      ],
+      "category": "Quick Access",
+      "section": "Printables",
+      "quickAccess": true
+    },
+    {
       "id": "quick-access-price-sheets-dog-boarding",
       "href": "https://drive.google.com/file/d/1cG5NAn6Iv7dsg32zrleyg7U9h6-5RgaB/view?usp=sharing",
       "title": "Dog Boarding",

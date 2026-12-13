@@ -55,6 +55,7 @@ QUICK_ACCESS_ALIASES = {
     'Room Screws Tracking Sheet': ['room screws', 'kennel screws', 'maintenance tracking'],
     'Employee Handbook': ['employee handbook', 'staff handbook', 'team handbook'],
     'Custom Playtime (Focus) Log': ['custom playtime', 'playtime log', 'play log', 'playtime sheet', 'focus log', 'focus playtime'],
+    'Front Desk Daily Task List': ['front desk checklist', 'daily checklist', 'reception tasks'],
     'Dog Boarding': ['dog boarding prices', 'boarding price sheet', 'kennel rates'],
     'Doggie Daycare': ['daycare prices', 'doggie daycare cost', 'day care rates'],
     'Dog Activities': ['activities prices', 'playtime cost', 'dog activities menu'],
