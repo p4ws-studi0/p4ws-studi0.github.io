@@ -6,13 +6,15 @@
   user-select: none;
   --snow-ink: #627994;
   --snow-accent: #3c72bb;
-  --snow-crystal: #87b1da;
+  --snow-crystal: #538cc7;
+  --snow-shadow: 0 0 0 .7px rgba(81, 137, 196, .46), 0 1px 3px 1px rgba(88, 146, 205, .45);
 }
 
 .dark .paws-seasonal {
   --snow-ink: #aebdd0;
   --snow-accent: #a2c8ff;
   --snow-crystal: #e3f2ff;
+  --snow-shadow: 0 1px 4px 1px rgba(111, 161, 214, .42);
 }
 
 paws-snow button {
@@ -73,7 +75,7 @@ paws-snow button svg { transition: transform .3s ease; }
 .paws-snowfall i {
   border-radius: 50%;
   background: white;
-  box-shadow: 0 1px 4px 1px rgba(111, 161, 214, .42);
+  box-shadow: var(--snow-shadow);
 }
 
 @keyframes paws-snow-in { from { opacity: 0; } }
