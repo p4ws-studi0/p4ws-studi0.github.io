@@ -891,6 +891,10 @@ window.addEventListener('paws-knowledge-access-denied', () => {
   if (hqAccessController) void hqAccessController.check()
 })
 
+const hqFooterScript = document.createElement('script')
+hqFooterScript.src = `/assets/paws-footer.js?v=${HQ_ASSET_VERSION}`
+document.body.append(hqFooterScript)
+
 // Shared taskbar navigation, after existing auth and page initialization.
 if (sidebarPath(window.location.href) !== '/login') {
   loadHqSharedStyle('/assets/paws-navigation.css')
