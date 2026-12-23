@@ -35,7 +35,6 @@
 html:has(body.paws-desktop-navigation) { scrollbar-gutter: stable; scroll-padding-bottom: 100px; }
 body.paws-desktop-navigation { padding-bottom: calc(var(--desktop-bar-height) + env(safe-area-inset-bottom) + 22px); }
 .paws-desktop-navigation #header, .paws-desktop-navigation #sideMenu { display: none !important; }
-body.paws-desktop-navigation #footer { display: none !important; }
 .paws-desktop-navigation > .pt-16 { padding-top: 0 !important; }
 .paws-desktop-navigation main { padding-top: 40px !important; }
 .dark body.paws-desktop-navigation { background: linear-gradient(135deg, #111315, #202226) !important; }

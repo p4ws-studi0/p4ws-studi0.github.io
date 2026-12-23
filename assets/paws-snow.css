@@ -1,0 +1,104 @@
+.paws-seasonal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  user-select: none;
+  --snow-ink: #627994;
+  --snow-accent: #3c72bb;
+  --snow-crystal: #87b1da;
+}
+
+.dark .paws-seasonal {
+  --snow-ink: #aebdd0;
+  --snow-accent: #a2c8ff;
+  --snow-crystal: #e3f2ff;
+}
+
+paws-snow button {
+  position: absolute;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top, 0px) + 4px);
+  right: calc(env(safe-area-inset-right, 0px) + 6px);
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  color: var(--snow-ink);
+  background: transparent;
+  opacity: .62;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color .18s, opacity .18s;
+}
+
+paws-snow button[aria-pressed="true"] {
+  color: var(--snow-accent);
+  opacity: .9;
+}
+
+paws-snow button:focus-visible {
+  outline: 2px solid var(--snow-accent);
+  outline-offset: -4px;
+  opacity: 1;
+}
+
+paws-snow button svg { transition: transform .3s ease; }
+
+@media (hover: hover) {
+  paws-snow button:hover { color: var(--snow-accent); opacity: 1; }
+  paws-snow button:hover svg { transform: rotate(30deg); }
+}
+
+.paws-snowfall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--snow-crystal);
+}
+
+.paws-snowfall:not(:empty) { animation: paws-snow-in .55s ease-out; }
+.paws-snowfall > * {
+  position: absolute;
+  top: -20px;
+  animation: paws-fall var(--fall) linear infinite,
+             paws-drift calc(var(--fall) / 4) ease-in-out infinite alternate;
+}
+
+.paws-snowfall i {
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 4px 1px rgba(111, 161, 214, .42);
+}
+
+@keyframes paws-snow-in { from { opacity: 0; } }
+@keyframes paws-fall { to { translate: 0 calc(100dvh + 40px); } }
+@keyframes paws-drift {
+  from { transform: translateX(calc(-1 * var(--drift))) rotate(-40deg); }
+  to { transform: translateX(var(--drift)) rotate(60deg); }
+}
+
+/* Leave the corner clear on pages with controls against the top edge. */
+@media screen and (max-width: 600px) {
+  .eod-heading .eod-target { align-self: center; }
+}
+.suite-map-page .map-jump { margin-right: 36px; }
+@media (min-width: 800px) and (pointer: fine), (min-width: 1040px) {
+  .suite-map-page .map-tools { padding-right: max(0px, 56px - (100vw - 100%) / 2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  paws-snow button, paws-snow button * { transition: none; }
+  paws-snow button:hover svg { transform: none; }
+  .paws-snowfall > :nth-child(even) { display: none; }
+  .paws-snowfall > * { animation: paws-fall calc(var(--fall) * 2) linear infinite; }
+}
+
+@media print {
+  .paws-seasonal { display: none !important; }
+}
