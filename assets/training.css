@@ -78,9 +78,9 @@
 .tr-dog-option[aria-selected="true"] {font-weight:600;color:var(--tr-focus);}
 .tr-dog-option[aria-selected="true"]::after {content:"";flex:none;width:6px;height:11px;margin:0 4px 3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);}
 .tr-dog-option.is-active, .tr-dog-option:hover {background:rgba(79,135,237,.12);}
-.tr-page .tr-more-dogs {position:relative;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:34px;padding:6px 0 3px;border:0;border-top:1px solid var(--tr-line);background:transparent;color:var(--tr-focus);font-size:12px;font-weight:600;}
-.tr-more-dogs::before {content:"";position:absolute;inset:auto 0 calc(100% + 1px);height:10px;background:linear-gradient(transparent,var(--tr-menu));pointer-events:none;}
-.tr-more-dogs:hover {background:var(--tr-soft);}
+.tr-more-dogs {position:relative;display:grid;place-items:center;width:100%;min-height:26px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--tr-muted);}
+.tr-more-dogs::before {content:"";position:absolute;inset:auto 0 100%;height:13px;background:linear-gradient(transparent,var(--tr-menu));pointer-events:none;}
+.tr-more-dogs:hover {background:var(--tr-soft);color:var(--tr-focus);}
 .tr-no-dogs {padding:12px 8px;margin:0;text-align:center;color:var(--tr-muted);}
 .tr-button {min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid transparent;border-radius:9px;font-size:11px!important;line-height:1.5;font-weight:600!important;white-space:nowrap;transition:background .15s,border-color .15s;}
 .tr-button-primary {color:white;background:#2563eb;border-color:#2563eb;}
@@ -160,7 +160,7 @@
   .tr-dog-picker {flex:1 1 100%;}
   .tr-page .tr-dog-select, .tr-dog-search input {font-size:16px;}
   .tr-dog-options {--dog-row:44px;--dog-list-limit:308px;}
-  .tr-page .tr-more-dogs {min-height:42px;font-size:13px;}
+  .tr-more-dogs {min-height:40px;}
   .tr-dog-option {font-size:15px;}
   .tr-dog-tools .tr-button {padding-inline:10px;}
   .tr-toolbar > .tr-button {margin-left:auto;}

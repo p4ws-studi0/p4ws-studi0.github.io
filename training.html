@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="/styles.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = {darkMode:'class'}</script>
-  <link rel="stylesheet" href="/assets/training.css?v=20261229a" />
+  <link rel="stylesheet" href="/assets/training.css?v=20261229b" />
 </head>
 <body class="bg-gradient-to-br from-slate-100 to-slate-200 dark:from-[#0b0f14] dark:to-[#1e2126] text-slate-900 dark:text-white min-h-screen">
   <div id="header"></div>
@@ -43,9 +43,8 @@
                   <input id="dogSearch" type="search" role="combobox" aria-label="Search dogs" aria-controls="dogOptions" aria-autocomplete="list" aria-expanded="true" placeholder="Search dogs…" autocomplete="off" spellcheck="false" enterkeyhint="go" />
                 </label>
                 <div id="dogOptions" class="tr-dog-options" role="listbox" aria-label="Dogs" tabindex="-1"></div>
-                <button id="moreDogs" type="button" class="tr-more-dogs" aria-controls="dogOptions" tabindex="-1" hidden>
-                  Scroll for more dogs
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                <button id="moreDogs" type="button" class="tr-more-dogs" aria-label="Scroll for more dogs" aria-controls="dogOptions" tabindex="-1" hidden>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
                 </button>
                 <p id="dogNoMatches" class="tr-no-dogs" role="status" hidden>No dogs found</p>
               </div>
