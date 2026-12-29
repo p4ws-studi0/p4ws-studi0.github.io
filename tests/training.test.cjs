@@ -183,6 +183,18 @@ test('background refresh updates an open search without switching the highlighte
  assert.equal(search.value,'lane');assert.match(h.get('dogOptions').innerHTML,/Penny Lane/);
  await search.emit('keydown',{key:'Enter',preventDefault(){}});assert.equal(h.app.state.selectedDog,uuid(2));
 });
+test('the scroll cue only appears for more results below and refresh keeps the scroll position',async()=>{
+ const h=environment({dogs:Array.from({length:12},(_,i)=>dog({name:`Dog ${i+1}`,id:uuid(i+1)}))});
+ await h.start();
+ const list=h.get('dogOptions'),more=h.get('moreDogs'),search=h.get('dogSearch');
+ list.clientHeight=148;list.scrollHeight=481;
+ await h.get('dogSelect').emit('click');assert.equal(more.hidden,false);
+ list.scrollTop=333;await list.emit('scroll');assert.equal(more.hidden,true);
+ await h.app.refresh({silent:true});assert.equal(list.scrollTop,333);assert.equal(more.hidden,true);
+ list.scrollTop=180;await list.emit('scroll');assert.equal(more.hidden,false);
+ list.scrollHeight=37;list.clientHeight=37;search.value='Dog 12';await search.emit('input');
+ assert.equal(more.hidden,true);assert.equal(list.scrollTop,0);assert.equal(h.app.state.selectedDog,uuid(1));
+});
 test('rename updates only the dog name with revision protection and keeps all rows',async()=>{
  const h=environment();await h.start();const before=clone(h.api.logs);h.app.openDog(h.app.state.dogs[0]);h.get('dogName').value='Renamed fixture dog';await h.app.saveDog({preventDefault(){}});
  assert.equal(h.api.dogs[0].name,'Renamed fixture dog');assert.equal(h.api.dogs[0].revision,2);assert.deepEqual(h.api.logs,before);assert.equal(h.get('dogForm').hidden,true);

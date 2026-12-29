@@ -492,12 +492,16 @@
     if(id===ALL_DOGS?!state.dogs.length:!editableDog(id))return;
     state.selectedDog=id;renderDogSelection();renderRows();
   }
-  function highlightDog(option) {
+  function highlightDog(option,scroll=true) {
     $('dogOptions').querySelector('.is-active')?.classList.remove('is-active');
     if(!option){$('dogSearch').removeAttribute('aria-activedescendant');return;}
     option.classList.add('is-active');
     $('dogSearch').setAttribute('aria-activedescendant',option.id);
-    option.scrollIntoView({block:'nearest'});
+    if(scroll)option.scrollIntoView({block:'nearest'});
+  }
+  function updateDogScrollHint() {
+    const list=$('dogOptions');
+    $('moreDogs').hidden=list.scrollHeight-list.clientHeight-list.scrollTop<=1;
   }
   function renderDogOptions(highlightId) {
     const normalize=name=>name.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
@@ -509,11 +513,13 @@
     });
     if(!query)dogs.unshift({id:ALL_DOGS,name:'All dogs'});
     const list=$('dogOptions');
+    const previousScroll=highlightId?list.scrollTop:0;
     list.innerHTML=dogs.map((dog,i)=>`<div id="dogOption${i}" class="tr-dog-option" role="option" aria-selected="${dog.id===state.selectedDog}" data-dog-id="${escape(dog.id)}">${escape(dog.name)}</div>`).join('');
     $('dogNoMatches').hidden=dogs.length!==0;
-    list.scrollTop=0;
+    list.scrollTop=previousScroll;
     const index=dogs.findIndex(dog=>dog.id===highlightId);
-    highlightDog(list.children[index]||(!query&&list.querySelector('[aria-selected="true"]'))||list.firstElementChild);
+    highlightDog(list.children[index]||(!query&&list.querySelector('[aria-selected="true"]'))||list.firstElementChild,index<0);
+    updateDogScrollHint();
   }
   function closeDogMenu(restoreFocus=false) {
     if($('dogMenu').hidden)return;
@@ -522,15 +528,21 @@
     $('dogSearch').value='';
     $('dogSearch').removeAttribute('aria-activedescendant');
     $('dogOptions').innerHTML='';
+    $('moreDogs').hidden=true;
     if(restoreFocus)$('dogSelect').focus({preventScroll:true});
   }
   function setupDogPicker() {
     const button=$('dogSelect'),menu=$('dogMenu'),search=$('dogSearch'),list=$('dogOptions');
+    // On phones the keyboard can cover the cue without changing the layout viewport.
+    function sizeList() {
+      if(window.visualViewport)list.style.setProperty('--dog-viewport',`${window.visualViewport.height}px`);
+    }
     function open() {
       if(button.disabled||!menu.hidden)return;
       menu.hidden=false;
       button.setAttribute('aria-expanded','true');
       search.focus({preventScroll:true});
+      sizeList();
       renderDogOptions();
       menu.scrollIntoView({block:'nearest'});
     }
@@ -554,6 +566,19 @@
     });
     list.addEventListener('mousedown',event=>event.preventDefault());
     list.addEventListener('click',event=>choose(event.target.closest('[data-dog-id]')));
+    list.addEventListener('scroll',updateDogScrollHint,{passive:true});
+    (window.visualViewport||window).addEventListener('resize',()=>{
+      if(menu.hidden)return;
+      sizeList();
+      updateDogScrollHint();
+      menu.scrollIntoView({block:'nearest'});
+    });
+    $('moreDogs').addEventListener('mousedown',event=>event.preventDefault());
+    $('moreDogs').addEventListener('click',()=>{
+      // Leave one familiar row in view between pages of names.
+      const step=Math.max(list.clientHeight/2,list.clientHeight-list.firstElementChild.offsetHeight);
+      list.scrollBy({top:step,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    });
     function dismiss(event) {
       if(!menu.hidden&&!$('dogPicker').contains(event.target))closeDogMenu();
     }

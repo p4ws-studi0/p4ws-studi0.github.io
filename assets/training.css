@@ -65,11 +65,22 @@
 .dark .tr-dog-search input {color-scheme:dark;}
 .tr-dog-search input::placeholder {color:var(--tr-muted);}
 .tr-dog-search input:focus {outline:none;}
-.tr-dog-options {overflow-y:auto;overscroll-behavior:contain;max-height:clamp(132px,calc(100dvh - 375px),333px);scrollbar-width:thin;}
-.tr-dog-option {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;min-height:37px;line-height:1.45;border-radius:7px;overflow-wrap:anywhere;cursor:pointer;}
+.tr-dog-options {
+  --dog-row:37px;
+  --dog-list-space:clamp(132px,calc(var(--dog-viewport,100dvh) - 400px),var(--dog-list-limit,333px));
+  overflow-y:auto;overscroll-behavior:contain;max-height:var(--dog-list-space);scrollbar-width:thin;
+}
+/* Fit whole rows above the scroll cue on shorter screens. */
+@supports (height:round(down,10px,2px)) {
+  .tr-dog-options {max-height:round(down,var(--dog-list-space),var(--dog-row));}
+}
+.tr-dog-option {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;min-height:var(--dog-row);line-height:1.45;border-radius:7px;overflow-wrap:anywhere;cursor:pointer;}
 .tr-dog-option[aria-selected="true"] {font-weight:600;color:var(--tr-focus);}
 .tr-dog-option[aria-selected="true"]::after {content:"";flex:none;width:6px;height:11px;margin:0 4px 3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);}
 .tr-dog-option.is-active, .tr-dog-option:hover {background:rgba(79,135,237,.12);}
+.tr-page .tr-more-dogs {position:relative;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:34px;padding:6px 0 3px;border:0;border-top:1px solid var(--tr-line);background:transparent;color:var(--tr-focus);font-size:12px;font-weight:600;}
+.tr-more-dogs::before {content:"";position:absolute;inset:auto 0 calc(100% + 1px);height:10px;background:linear-gradient(transparent,var(--tr-menu));pointer-events:none;}
+.tr-more-dogs:hover {background:var(--tr-soft);}
 .tr-no-dogs {padding:12px 8px;margin:0;text-align:center;color:var(--tr-muted);}
 .tr-button {min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid transparent;border-radius:9px;font-size:11px!important;line-height:1.5;font-weight:600!important;white-space:nowrap;transition:background .15s,border-color .15s;}
 .tr-button-primary {color:white;background:#2563eb;border-color:#2563eb;}
@@ -148,8 +159,9 @@
   .tr-dog-label {display:none;}
   .tr-dog-picker {flex:1 1 100%;}
   .tr-page .tr-dog-select, .tr-dog-search input {font-size:16px;}
-  .tr-dog-options {max-height:clamp(132px,calc(100dvh - 375px),308px);}
-  .tr-dog-option {min-height:44px;font-size:15px;}
+  .tr-dog-options {--dog-row:44px;--dog-list-limit:308px;}
+  .tr-page .tr-more-dogs {min-height:42px;font-size:13px;}
+  .tr-dog-option {font-size:15px;}
   .tr-dog-tools .tr-button {padding-inline:10px;}
   .tr-toolbar > .tr-button {margin-left:auto;}
   .tr-sheet {border-radius:13px;}
