@@ -17,6 +17,7 @@ function environment({dogs=[dog()],logs=[log()],trainers=[trainer(),trainer({id:
  const document={readyState:'loading',hidden:false,activeElement:null,getElementById:id=>nodes.get(id),addEventListener(){},querySelectorAll(selector){return selector.includes('data-trainer-choice')?[...choices.values()].filter(n=>!selector.includes(':checked')||n.checked):[];},createElement:tag=>node(tag),querySelector(selector){if(selector.includes('data-trainer-choice'))return this.querySelectorAll(selector).find(n=>!selector.match(/value="([^"]+)"/)||n.value===selector.match(/value="([^"]+)"/)[1])||null;const m=selector.match(/\[data-(row|error)-id="([^"]+)"\]/);return m?(m[1]==='row'?rows:errors).get(m[2])||null:null;}};
  function node(id=''){
   const n={id,dataset:{},style:{},events:{},disabled:false,readOnly:false,hidden:false,open:false,checked:false,textContent:'',value:'',scrollHeight:64,scrollTop:0,classes:new Set(),children:[],attributes:new Map(),
+   removeAttribute(key){this.attributes.delete(key);},scrollIntoView(){},
    addEventListener(type,fn){(this.events[type]||=[]).push(fn);},async emit(type,event={}){for(const fn of this.events[type]||[])await fn(event);},
    setAttribute(key,value){this.attributes.set(key,String(value));},getAttribute(key){return this.attributes.get(key)||null;},matches(selector){return selector==='[data-field]'&&Boolean(this.dataset.field)||selector.includes('data-trainer-choice')&&this.dataset.trainerChoice!==undefined;},
    closest(selector){if(selector==='#trainingRows')return this.row?nodes.get('trainingRows'):null;if(selector==='[data-row-id]')return this.row||null;if(selector==='[data-action]')return this.dataset.action?this:null;if(selector.includes('data-trainer-open'))return this.dataset.trainerOpen?this:null;return null;},
@@ -24,7 +25,15 @@ function environment({dogs=[dog()],logs=[log()],trainers=[trainer(),trainer({id:
    querySelector(selector){if(selector.includes('data-trainer-open'))return this.trainerButton||null;if(selector.includes('data-trainer-choice'))return this.querySelectorAll(selector)[0]||null;if(selector==='button'||selector==='[data-action="delete"]')return this.button||null;if(selector==='[data-row-error]')return this.errorText||null;const key=selector.match(/data-field="([^"]+)"/)?.[1];return this.children.find(n=>n.dataset.field===key)||null;},
    querySelectorAll(selector=''){if(selector.includes(',')&&selector.includes('data-trainer-open'))return [...this.children,...(this.trainerButton?[this.trainerButton]:[])];if(selector.includes('data-trainer-choice'))return [...choices.values()].filter(n=>!selector.includes(':checked')||n.checked);if(selector.includes('data-trainer-open'))return this.trainerButton?[this.trainerButton]:[];return this.children;}};
   n.classList={toggle(c,on){if(on)n.classes.add(c);else n.classes.delete(c);},add(c){n.classes.add(c);},remove(c){n.classes.delete(c);}};
-  let markup='';Object.defineProperty(n,'innerHTML',{get(){return markup;},set(value){markup=value;if(id==='trainingRows')parseRows(value);if(/data-trainer-choice/.test(value))choices.clear();parseChoices(value);}});return n;
+  let markup='';Object.defineProperty(n,'innerHTML',{get(){return markup;},set(value){markup=value;if(id==='trainingRows')parseRows(value);if(id==='dogOptions')parseDogOptions(n,value);if(/data-trainer-choice/.test(value))choices.clear();parseChoices(value);}});return n;
+ }
+ function parseDogOptions(list,markup) {
+  const options=Array.from(markup.matchAll(/<div id="([^"]+)"[^>]*aria-selected="([^"]+)"[^>]*data-dog-id="([^"]+)"/g),([,id,selected,dogId])=>{
+   const option=node(id);option.dataset.dogId=dogId;option.selected=selected==='true';return option;
+  });
+  options.forEach((option,i)=>{option.previousElementSibling=options[i-1];option.nextElementSibling=options[i+1];});
+  list.children=options;list.firstElementChild=options[0];list.lastElementChild=options.at(-1);
+  list.querySelector=selector=>options.find(option=>selector==='.is-active'?option.classes.has('is-active'):option.selected);
  }
  function parseChoices(markup){for(const match of markup.matchAll(/<input\b([^>]*\bdata-trainer-choice[^>]*)>/g)){const attrs=match[1],value=attrs.match(/\bvalue="([^"]+)"/)?.[1]||attrs.match(/data-trainer-choice="([^"]+)"/)?.[1];if(!value)continue;const input=node();input.value=decode(value);input.dataset.trainerChoice=attrs.match(/data-trainer-choice="([^"]*)"/)?.[1]||'';input.checked=/\bchecked\b/.test(attrs);input.disabled=/\bdisabled\b/.test(attrs);choices.set(input.value,input);}}
  function parseRows(markup){rows.clear();errors.clear();for(const match of markup.matchAll(/<tr\b([^>]*)>([\s\S]*?)<\/tr>/g)){
@@ -136,8 +145,43 @@ test('inline dog creation uses a stable id and recovers a lost response',async()
 
 test('deleted dogs have their own escaped section and are excluded from the active selector',async()=>{
  const h=environment({dogs:[dog(),dog({id:uuid(2),name:'<Deleted dog>',deleted_at:'2026-10-01T12:00:00Z'})],logs:[log(),log({id:uuid(12),dog_id:uuid(2)})]});await h.start();
- assert.equal(h.get('deletedDogCount').textContent,1);assert.doesNotMatch(h.get('dogSelect').innerHTML,/Deleted dog/);assert.match(h.get('deletedDogList').innerHTML,/&lt;Deleted dog&gt;/);assert.match(h.get('deletedDogList').innerHTML,/1 training row kept/);
+ await h.get('dogSelect').emit('click');
+ assert.equal(h.get('deletedDogCount').textContent,1);assert.doesNotMatch(h.get('dogOptions').innerHTML,/Deleted dog/);assert.match(h.get('deletedDogList').innerHTML,/&lt;Deleted dog&gt;/);assert.match(h.get('deletedDogList').innerHTML,/1 training row kept/);
  h.app.selectDog(uuid(2));assert.equal(h.app.state.selectedDog,uuid(1));
+});
+test('dog search filters first and family names without changing rows until a choice is made',async()=>{
+ const h=environment({dogs:[dog({name:'Bella Lane'}),dog({id:uuid(2),name:'Zoë <Reed>'}),dog({id:uuid(3),name:'Zola Reed'})]});
+ await h.start();const search=h.get('dogSearch'),list=h.get('dogOptions'),requests=h.api.calls.length;
+ const key=value=>search.emit('keydown',{key:value,preventDefault(){}});
+ await h.get('dogSelect').emit('click');assert.equal(h.document.activeElement,search);
+ assert.match(list.innerHTML,/All dogs/);assert.match(list.innerHTML,/Zoë &lt;Reed&gt;/);
+ search.value=' REED   zo ';await search.emit('input');
+ assert.doesNotMatch(list.innerHTML,/Bella Lane|All dogs/);assert.match(list.innerHTML,/Zoë/);assert.match(list.innerHTML,/Zola/);
+ assert.equal(h.app.state.selectedDog,uuid(1));assert.equal(h.rows.size,1);
+ await key('ArrowDown');await key('Enter');assert.equal(h.app.state.selectedDog,uuid(3));assert.equal(h.rows.size,0);
+ assert.equal(h.get('dogSelection').textContent,'Zola Reed');assert.equal(h.get('dogMenu').hidden,true);
+ await h.get('dogSelect').emit('click');assert.equal(search.value,'');
+ search.value='zoe';await search.emit('input');await key('Enter');assert.equal(h.app.state.selectedDog,uuid(2));
+ await h.get('dogSelect').emit('click');await h.get('dogOptions').emit('click',{target:{closest:()=>list.firstElementChild}});
+ assert.equal(h.app.state.selectedDog,'all');assert.equal(h.rows.size,1);assert.equal(h.api.calls.length,requests);
+});
+test('unmatched dog names cannot be selected and closing or signing out clears the search',async()=>{
+ const h=environment();await h.start();const search=h.get('dogSearch'),button=h.get('dogSelect');
+ await button.emit('click');search.value='not on the list';await search.emit('input');
+ assert.equal(h.get('dogNoMatches').hidden,false);await search.emit('keydown',{key:'Enter',preventDefault(){}});
+ assert.equal(h.app.state.selectedDog,uuid(1));assert.equal(h.get('dogMenu').hidden,false);
+ await search.emit('keydown',{key:'Escape',preventDefault(){}});assert.equal(h.document.activeElement,button);assert.equal(search.value,'');
+ await button.emit('click');search.value='fixture';await search.emit('input');h.signOut();
+ assert.equal(search.value,'');assert.equal(h.get('dogOptions').innerHTML,'');assert.equal(h.get('dogMenu').hidden,true);assert.equal(button.disabled,true);
+});
+test('background refresh updates an open search without switching the highlighted dog',async()=>{
+ const h=environment({dogs:[dog({name:'Bella Lane'}),dog({id:uuid(2),name:'Zoe Lane'})]});
+ await h.start();await h.get('dogSelect').emit('click');
+ const search=h.get('dogSearch');search.value='lane';await search.emit('input');
+ await search.emit('keydown',{key:'ArrowDown',preventDefault(){}});
+ h.api.dogs.push(dog({id:uuid(3),name:'Penny Lane'}));await h.app.refresh({silent:true});
+ assert.equal(search.value,'lane');assert.match(h.get('dogOptions').innerHTML,/Penny Lane/);
+ await search.emit('keydown',{key:'Enter',preventDefault(){}});assert.equal(h.app.state.selectedDog,uuid(2));
 });
 test('rename updates only the dog name with revision protection and keeps all rows',async()=>{
  const h=environment();await h.start();const before=clone(h.api.logs);h.app.openDog(h.app.state.dogs[0]);h.get('dogName').value='Renamed fixture dog';await h.app.saveDog({preventDefault(){}});

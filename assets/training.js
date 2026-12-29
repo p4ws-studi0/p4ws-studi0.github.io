@@ -255,6 +255,7 @@
     $('deleteDog').disabled=blocked||state.dogSaving||!selected||unfinished();
     $('deleteDog').title=unfinished()?'Finish saving or remove unfinished rows first.':'Move this dog to Deleted dogs. Training rows are kept.';
     $('dogSelect').disabled=blocked||state.dogSaving||!state.dogs.length||!$('dogForm').hidden;
+    if($('dogSelect').disabled&&!state.loading)closeDogMenu();
     $('addRow').title=state.selectedDog===ALL_DOGS?'Choose a dog before adding a row.':'';
     $('exportData').disabled=blocked||state.dogSaving;
     $('saveTrainer').disabled=blocked||state.trainerRosterSaving||!state.trainerEditor?.changed;
@@ -295,10 +296,14 @@
     const cells=FIELDS.map(([key,label,limit])=>key==='trainer'?`<td class="tr-cell"><button type="button" class="tr-trainer-cell" data-trainer-open="${escape(editor.id)}" aria-label="Choose trainers" ${archived?'disabled':''}>${trainerCellContent(editor.values.trainer)}</button></td>`:`<td class="tr-cell"><textarea class="tr-cell-input tr-cell-textarea${['work_detail','notes'].includes(key)?' tr-cell-long':''}" data-field="${key}" rows="2" maxlength="${limit}" aria-label="${label}" spellcheck="${['work_detail','notes'].includes(key)}" ${archived?'readonly':''}>${escape(editor.values[key])}</textarea></td>`).join('');
     return `<tr class="tr-row" data-row-id="${editor.id}">${dogCell}${cells}<td class="tr-action-cell"><button type="button" class="tr-delete" data-action="delete" aria-label="Delete row" ${archived?'disabled title="Restore this dog before editing its training rows."':''}>Delete</button></td></tr><tr class="tr-row-error" data-error-id="${editor.id}" hidden><td colspan="${all?9:8}"><span data-row-error role="alert"></span> <button type="button" data-action="retry" data-id="${editor.id}">Retry</button></td></tr>`;
   }
+  function renderDogSelection() {
+    const selected=state.dogs.find(dog=>dog.id===state.selectedDog);
+    $('dogSelection').textContent=state.selectedDog===ALL_DOGS?'All dogs':selected?.name||'No active dogs';
+  }
   function renderDogs() {
-    const active=activeDogs();
-    $('dogSelect').innerHTML=(active.length?'':'<option value="">No active dogs</option>')+(state.dogs.length?'<option value="all">All dogs</option>':'')+active.map(dog=>`<option value="${escape(dog.id)}">${escape(dog.name)}</option>`).join('');
-    $('dogSelect').value=state.selectedDog||'';
+    renderDogSelection();
+    // Keep the search and keyboard position through background roster refreshes.
+    if(state.ready&&!$('dogMenu').hidden)renderDogOptions($('dogOptions').querySelector('.is-active')?.dataset.dogId);
     const deleted=state.dogs.filter(dog=>dog.deleted_at);
     $('deletedDogCount').textContent=deleted.length;
     $('deletedDogList').innerHTML=deleted.length?deleted.map(dog=>{
@@ -483,7 +488,78 @@
       state.editors.delete(editor.id);renderRows();message('');
     }catch(error){if(current(epoch)){editor.error=errorText(error);controls();}}
   }
-  function selectDog(id) {if(id===ALL_DOGS?!state.dogs.length:!editableDog(id))return;state.selectedDog=id;$('dogSelect').value=id;renderRows();}
+  function selectDog(id) {
+    if(id===ALL_DOGS?!state.dogs.length:!editableDog(id))return;
+    state.selectedDog=id;renderDogSelection();renderRows();
+  }
+  function highlightDog(option) {
+    $('dogOptions').querySelector('.is-active')?.classList.remove('is-active');
+    if(!option){$('dogSearch').removeAttribute('aria-activedescendant');return;}
+    option.classList.add('is-active');
+    $('dogSearch').setAttribute('aria-activedescendant',option.id);
+    option.scrollIntoView({block:'nearest'});
+  }
+  function renderDogOptions(highlightId) {
+    const normalize=name=>name.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+    const query=normalize($('dogSearch').value.trim());
+    const terms=query.split(/\s+/);
+    const dogs=activeDogs().filter(dog=>{
+      const name=normalize(dog.name);
+      return terms.every(term=>name.includes(term));
+    });
+    if(!query)dogs.unshift({id:ALL_DOGS,name:'All dogs'});
+    const list=$('dogOptions');
+    list.innerHTML=dogs.map((dog,i)=>`<div id="dogOption${i}" class="tr-dog-option" role="option" aria-selected="${dog.id===state.selectedDog}" data-dog-id="${escape(dog.id)}">${escape(dog.name)}</div>`).join('');
+    $('dogNoMatches').hidden=dogs.length!==0;
+    list.scrollTop=0;
+    const index=dogs.findIndex(dog=>dog.id===highlightId);
+    highlightDog(list.children[index]||(!query&&list.querySelector('[aria-selected="true"]'))||list.firstElementChild);
+  }
+  function closeDogMenu(restoreFocus=false) {
+    if($('dogMenu').hidden)return;
+    $('dogMenu').hidden=true;
+    $('dogSelect').setAttribute('aria-expanded','false');
+    $('dogSearch').value='';
+    $('dogSearch').removeAttribute('aria-activedescendant');
+    $('dogOptions').innerHTML='';
+    if(restoreFocus)$('dogSelect').focus({preventScroll:true});
+  }
+  function setupDogPicker() {
+    const button=$('dogSelect'),menu=$('dogMenu'),search=$('dogSearch'),list=$('dogOptions');
+    function open() {
+      if(button.disabled||!menu.hidden)return;
+      menu.hidden=false;
+      button.setAttribute('aria-expanded','true');
+      search.focus({preventScroll:true});
+      renderDogOptions();
+      menu.scrollIntoView({block:'nearest'});
+    }
+    function choose(option) {
+      if(!option)return;
+      selectDog(option.dataset.dogId);
+      closeDogMenu(true);
+    }
+    button.addEventListener('click',()=>menu.hidden?open():closeDogMenu(true));
+    button.addEventListener('keydown',event=>{
+      if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();open();}
+    });
+    search.addEventListener('input',()=>renderDogOptions());
+    search.addEventListener('keydown',event=>{
+      if(event.isComposing)return;
+      const current=list.querySelector('.is-active');
+      if(event.key==='Escape'||(event.key==='Tab'&&event.shiftKey)){event.preventDefault();closeDogMenu(true);}
+      if(event.key==='Enter'){event.preventDefault();choose(current);}
+      if(event.key==='ArrowDown'){event.preventDefault();highlightDog(current?.nextElementSibling||list.firstElementChild);}
+      if(event.key==='ArrowUp'){event.preventDefault();highlightDog(current?.previousElementSibling||list.lastElementChild);}
+    });
+    list.addEventListener('mousedown',event=>event.preventDefault());
+    list.addEventListener('click',event=>choose(event.target.closest('[data-dog-id]')));
+    function dismiss(event) {
+      if(!menu.hidden&&!$('dogPicker').contains(event.target))closeDogMenu();
+    }
+    document.addEventListener('pointerdown',dismiss);
+    document.addEventListener('focusin',dismiss);
+  }
   function rememberDog(dog) {
     const index=state.dogs.findIndex(item=>item.id===dog.id);
     if(index<0)state.dogs.push(dog);else state.dogs[index]=dog;
@@ -564,7 +640,7 @@
   function init() {
     if(!$('trainingPage'))return;
     $('addRow').addEventListener('click',addRow);
-    $('dogSelect').addEventListener('change',event=>selectDog(event.target.value));
+    setupDogPicker();
     for(const id of ['filterFrom','filterThrough','filterTrainer'])$(id).addEventListener('change',applyFilters);
     $('clearFilters').addEventListener('click',()=>{for(const id of ['filterFrom','filterThrough','filterTrainer'])$(id).value='';applyFilters();});
     $('exportData').addEventListener('click',openExport);$('closeTrainingExport').addEventListener('click',closeExport);$('downloadTrainingCsv').addEventListener('click',downloadCsv);

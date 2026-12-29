@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="/styles.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = {darkMode:'class'}</script>
-  <link rel="stylesheet" href="/assets/training.css?v=20261123d" />
+  <link rel="stylesheet" href="/assets/training.css?v=20261228a" />
 </head>
 <body class="bg-gradient-to-br from-slate-100 to-slate-200 dark:from-[#0b0f14] dark:to-[#1e2126] text-slate-900 dark:text-white min-h-screen">
   <div id="header"></div>
@@ -31,8 +31,21 @@
       <section class="tr-sheet glass" aria-label="Dog training log">
         <div class="tr-toolbar">
           <div class="tr-dog-tools">
-            <label for="dogSelect" class="tr-dog-label">Dog</label>
-            <select id="dogSelect" class="tr-dog-select" aria-label="Choose a dog"><option value="">Loading dogs…</option></select>
+            <label id="dogLabel" for="dogSelect" class="tr-dog-label">Dog</label>
+            <div id="dogPicker" class="tr-dog-picker">
+              <button id="dogSelect" type="button" class="tr-dog-select" aria-labelledby="dogLabel dogSelection" aria-expanded="false" aria-controls="dogMenu" disabled>
+                <span id="dogSelection">Loading dogs…</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="dogMenu" class="tr-dog-menu" hidden>
+                <label class="tr-dog-search">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+                  <input id="dogSearch" type="search" role="combobox" aria-label="Search dogs" aria-controls="dogOptions" aria-autocomplete="list" aria-expanded="true" placeholder="Search dogs…" autocomplete="off" spellcheck="false" enterkeyhint="go" />
+                </label>
+                <div id="dogOptions" class="tr-dog-options" role="listbox" aria-label="Dogs" tabindex="-1"></div>
+                <p id="dogNoMatches" class="tr-no-dogs" role="status" hidden>No dogs found</p>
+              </div>
+            </div>
             <button id="renameDog" disabled type="button" class="tr-button tr-button-subtle">Rename</button>
             <button id="deleteDog" disabled type="button" class="tr-button tr-button-subtle tr-delete-dog">Delete dog</button>
             <button id="addDog" disabled type="button" class="tr-button tr-button-subtle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add dog</button>
@@ -139,6 +152,6 @@
         .catch(error => console.warn(error.message))
     }
   </script>
-  <script src="/assets/training.js?v=20261123d" defer></script>
+  <script src="/assets/training.js?v=20261228a" defer></script>
 </body>
 </html>
