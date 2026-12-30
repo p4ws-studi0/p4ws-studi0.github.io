@@ -274,7 +274,7 @@ test('the secure viewer starts before window load and ignores a stale first page
   await flush();
   assert.equal(h.lookups.length,1);
   assert.equal(h.elements.loading.hidden,false);
-  assert.equal(h.elements.message.textContent,'Loading secure viewer');
+  assert.equal(h.elements.message.textContent,'Launching secure viewer');
   assert.equal(h.elements.workingOrb.hidden,false);
   assert.equal(h.elements.viewer.inert,true);
   h.context.dispatchEvent({type:'load'});

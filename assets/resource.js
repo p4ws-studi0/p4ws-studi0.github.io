@@ -20,7 +20,7 @@
     el('download').removeAttribute('href');
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = null;
-    el('message').textContent = 'Loading secure viewer';
+    el('message').textContent = 'Launching secure viewer';
     el('workingOrb').hidden = false;
     el('loading').hidden = false;
     el('actions').hidden = true;
