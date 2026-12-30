@@ -92,8 +92,6 @@ test('hash jumps, Run Cards shortcuts, query-only changes, and canonical same pa
 
 test('new tabs, downloads, external links, and explicit opt-outs stay native', () => {
   for (const item of [
-    anchor('/resource?key=printables-example'),
-    anchor('/resource.html?key=price-sheets-puppy'),
     anchor('/tours.html', {target: '_blank'}),
     anchor('/tours.html', {target: 'reports'}),
     anchor('/tours.html', {download: ''}),

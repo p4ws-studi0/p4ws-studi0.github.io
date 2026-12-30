@@ -136,10 +136,7 @@
         }
         element.removeAttribute(name);
       }
-      if (tag === 'a' && element.target === '_blank') {
-        if (element.getAttribute('href')?.startsWith('/resource?')) element.removeAttribute('target');
-        else element.rel = 'noopener noreferrer';
-      }
+      if (tag === 'a' && element.target === '_blank') element.rel = 'noopener noreferrer';
       if (tag === 'img' && element.hasAttribute('data-knowledge-image')) element.removeAttribute('src');
     }
     return template.content;

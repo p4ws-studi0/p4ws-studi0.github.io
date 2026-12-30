@@ -48,8 +48,8 @@
     try {
       const url = new URL(href, currentHref), current = new URL(currentHref);
       if (!['http:', 'https:'].includes(url.protocol) || url.origin !== current.origin) return null;
-      // The secure viewer has its own loader. Start it without the outgoing wipe.
-      if (url.hash || path(url.pathname) === '/resource' || path(url.pathname) === path(current.pathname)) return null;
+      // Anchor jumps and Run Cards shortcuts retain their native behavior.
+      if (url.hash || path(url.pathname) === path(current.pathname)) return null;
       if (/^\/(?:login(?:\.html)?|auth|oauth|api)(?:\/|$)/i.test(url.pathname)) return null;
       if (/\.[a-z0-9]+$/i.test(url.pathname) && !/\.html$/i.test(url.pathname)) return null;
       return url.href;

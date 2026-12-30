@@ -22,11 +22,7 @@
   }
   function link(label, url, renderLabel=value=>escape(emojiText(value))) {
     const href = safeURL(url);
-    if (!href) return escape(label);
-    const dest = new URL(href);
-    const viewer = dest.origin === window.location.origin && /^\/resource(?:\.html)?\/?$/.test(dest.pathname);
-    const attrs = viewer ? '' : ' target="_blank" rel="noopener noreferrer"';
-    return `<a href="${escape(href)}"${attrs}>${renderLabel(label)}</a>`;
+    return href ? `<a href="${escape(href)}" target="_blank" rel="noopener noreferrer">${renderLabel(label)}</a>` : escape(label);
   }
   // Parse a deliberately small subset of Slack markup; message content never becomes raw HTML.
   function formatText(value, customEmojis=[], mentions={}) {

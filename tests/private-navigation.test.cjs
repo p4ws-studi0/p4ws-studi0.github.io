@@ -153,7 +153,7 @@ test('Quick Access, search, and Tours publish only HQ document keys and agree on
   for (const page of ['index.html','tours.html']) {
     const links = read(page).match(/<a\s[^>]*href="\/resource\?key=[^"]+"[^>]*>/g);
     assert.equal(links.length, routes(page).length);
-    for (const link of links) assert.doesNotMatch(link, /target=/);
+    for (const link of links) assert.match(link, /target="_blank"\s+rel="noopener noreferrer"/);
     assert.match(read(page), /href="\/grooming-price-list"\s+target="_blank"/);
   }
 });

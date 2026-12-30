@@ -815,7 +815,7 @@ document.addEventListener('click', e => {
 })
 
 // Shared security code reuses this exact Supabase client and loads before navigation.
-const HQ_ASSET_VERSION = '20261230c'
+const HQ_ASSET_VERSION = '20261230d'
 let hqSecurityAssets = null
 
 function loadHqSharedScript(path, globalName) {
