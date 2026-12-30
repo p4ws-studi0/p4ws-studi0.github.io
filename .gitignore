@@ -1,3 +1,8 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Legacy local proxies must stay out of GitHub Pages.
+/proxy.py
+/proxy2.py
+/proxy_both.py
