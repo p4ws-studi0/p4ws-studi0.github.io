@@ -39,8 +39,8 @@ button, header a {
 }
 .home { min-width:44px; min-height:44px; font-size: 17px; font-weight: 720; letter-spacing: -.6px; gap: 10px }
 .home::after { content: ''; width: 1px; height: 22px; background: var(--rule); margin: 0 5px }
-#download { color: white; background: var(--blue); padding: 0 16px }
-#print { padding: 0 12px }
+#download { padding: 0 12px }
+#print { color: white; background: var(--blue); padding: 0 16px }
 button:disabled { opacity: .36; cursor: default }
 :focus-visible { outline: 3px solid #7facff; outline-offset: -3px }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
@@ -80,8 +80,8 @@ label { font-size: 14px; color: #c1cbdb; gap: 4px; padding-right: 6px }
 #page:focus { background: #344660 }
 @media (hover:hover) {
   .home:hover, #loading > a:hover { opacity: .8 }
-  #print:not(:disabled):hover { background: var(--hover) }
-  #download:hover { background: #174ab9 }
+  #download:hover { background: var(--hover) }
+  #print:not(:disabled):hover { background: #174ab9 }
   nav button:not(:disabled):hover, #page:hover { background: #ffffff1f }
 }
 @media (max-width:720px) {
