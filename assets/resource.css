@@ -1,14 +1,10 @@
 * { box-sizing: border-box }
 :root {
-  --surface: #fff; --stage: #edf1f6; --ink: #192338; --rule: #dce2ec;
-  --hover: #eff3f9; --blue: #245edf; --gutter: 24px;
+  --stage: #edf1f6; --ink: #192338; --gutter: 24px;
   font: 500 15px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   color: var(--ink); background: var(--stage); -webkit-font-smoothing: antialiased;
 }
-.dark {
-  color-scheme: dark; --surface: #20242d; --stage: #141820; --ink: #f4f6fb;
-  --rule: #373d48; --hover: #323b4b; --blue: #3468dc;
-}
+.dark { color-scheme: dark; --stage: #141820; --ink: #f4f6fb }
 body, h1 { margin: 0 }
 [hidden] { display: none !important }
 #loading {
@@ -28,7 +24,8 @@ body, h1 { margin: 0 }
 }
 header, button, header a, nav, #pages, #sizing, label { display: flex; align-items: center }
 header {
-  background: var(--surface); padding: calc(13px + env(safe-area-inset-top)) max(var(--gutter),env(safe-area-inset-right)) 13px max(var(--gutter),env(safe-area-inset-left));
+  color-scheme: dark; color: #f4f6fb; background: #20242d; --rule: #373d48;
+  padding: calc(13px + env(safe-area-inset-top)) max(var(--gutter),env(safe-area-inset-right)) 13px max(var(--gutter),env(safe-area-inset-left));
   border-bottom: 1px solid var(--rule); gap: 10px;
 }
 h1 { font-size: 16px; font-weight: 660; letter-spacing: -.4px; overflow-wrap: anywhere; margin-right: auto }
@@ -41,7 +38,7 @@ button, header a {
 .home { min-width:44px; min-height:44px; font-size: 17px; font-weight: 720; letter-spacing: -.6px; gap: 10px }
 .home::after { content: ''; width: 1px; height: 22px; background: var(--rule); margin: 0 5px }
 #download { padding: 0 12px }
-#print { color: white; background: var(--blue); padding: 0 16px }
+#print { color: white; background: #3468dc; padding: 0 16px }
 button:disabled { opacity: .36; cursor: default }
 :focus-visible { outline: 3px solid #7facff; outline-offset: -3px }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
@@ -103,7 +100,7 @@ nav input {
 nav input:focus { background: #344660; outline: 2px solid #96bdff; outline-offset: -1px }
 @media (hover:hover) {
   .home:hover, #loading > a:hover { opacity: .8 }
-  #download:hover { background: var(--hover) }
+  #download:hover { background: #323b4b }
   #print:not(:disabled):hover { background: #174ab9 }
   nav button:not(:disabled):hover, nav input:not(:focus):hover { background: #ffffff1f }
 }
