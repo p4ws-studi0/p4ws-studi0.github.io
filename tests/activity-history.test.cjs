@@ -59,7 +59,7 @@ test('History is a read-only menu page with a Home link, accessible filters and 
   assert.match(html,/href="\/"[^>]*>[\s\S]*?<\/svg>Home<\/a>/);assert.doesNotMatch(html,/\/settings|>Settings</);assert.match(html,/<h1>History<\/h1>/);
   for(const label of ['Who','Action','Item','When'])assert.ok(html.includes(`>${label}</th>`));
   assert.match(html,/historyPeriod[\s\S]*value="7" selected>Last 7 days/);
-  assert.match(html,/script\.js\?v=20261230b/);assert.match(html,/activity-history\.(?:js|css)\?v=20261025b/);assert.doesNotMatch(html,/id="footer"/);
+  assert.match(html,/script\.js\?v=20261025b/);assert.match(html,/activity-history\.(?:js|css)\?v=20261025b/);assert.doesNotMatch(html,/id="footer"/);
   assert.doesNotMatch(source,/\.(?:insert|update|upsert)\s*\(/); // Map.delete is used only by the in-memory photo cache.
   assert.doesNotMatch(html,/>\s*(?:Add row|Delete|Edit|Restore)\s*<\/button>/);
   assert.match(css,/@media\(max-width:600px\)/);assert.match(css,/var\(--tr-text\)/);

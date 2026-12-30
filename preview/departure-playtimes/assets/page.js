@@ -231,11 +231,7 @@ async function changeSkip(key){
   }catch(failure){if(current())toast(failure.message);}
   finally{if(auth===identityEpoch&&state.pending.get(key)===token){state.pending.delete(key);render();await refresh({quiet:true});}}
 }
-function openCareFilter(){ $('careFilterMenu').hidden=false;$('careFilterToggle').setAttribute('aria-expanded','true'); }
-const takeFilterPreview=window.pawsHoverDropdown?.($('careFilterToggle'),$('careFilterMenu'),openCareFilter,closeCareFilter);
-$('careFilterToggle').addEventListener('click',()=>{
-  if(takeFilterPreview?.()||$('careFilterMenu').hidden)openCareFilter();else closeCareFilter();
-});
+$('careFilterToggle').addEventListener('click',()=>{const opening=$('careFilterMenu').hidden;$('careFilterMenu').hidden=!opening;$('careFilterToggle').setAttribute('aria-expanded',String(opening));});
 for(const category of Object.keys(careLabels))$(`careFilter${category[0].toUpperCase()+category.slice(1)}`).addEventListener('click',()=>{state.careFilter=category;closeCareFilter();render();});
 document.addEventListener('click',event=>{if(!event.target.closest('.type-filter'))closeCareFilter();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('careFilterMenu').hidden){closeCareFilter();$('careFilterToggle').focus();}});

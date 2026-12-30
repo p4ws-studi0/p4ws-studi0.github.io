@@ -17,7 +17,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = {darkMode:'class'}</script>
   <link rel="stylesheet" href="/assets/training.css?v=3" />
-  <link rel="stylesheet" href="/assets/end-of-day.css?v=20261230b" />
+  <link rel="stylesheet" href="/assets/end-of-day.css?v=20261021a" />
   <link rel="stylesheet" href="/assets/end-of-day-print.css?v=20261021b" />
 </head>
 <body class="bg-gradient-to-br from-slate-100 to-slate-200 dark:from-[#0b0f14] dark:to-[#1e2126] text-slate-900 dark:text-white min-h-screen">
@@ -106,7 +106,7 @@
     <div id="weekReportPrint" class="eod-print-output"></div>
   </dialog>
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-  <script src="/script.js?v=20261230b"></script>
+  <script src="/script.js?v=20261025b"></script>
   <script>
     for (const [id,file] of [['header','header'],['sideMenu','sidebar'],['footer','footer']]) {
       fetch(`/partials/${file}.html`)
@@ -120,6 +120,6 @@
     }
   </script>
   <script src="/assets/end-of-day-report.js?v=20261021a" defer></script>
-  <script src="/assets/end-of-day.js?v=20261230b" defer></script>
+  <script src="/assets/end-of-day.js?v=20261021b" defer></script>
 </body>
 </html>

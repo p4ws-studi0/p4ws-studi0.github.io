@@ -34,10 +34,10 @@
   </div>
   <div id="footer"></div>
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-  <script src="/script.js?v=20261230b"></script>
+  <script src="/script.js?v=20261025b"></script>
   <script>
     for(const [id,file] of [['header','header'],['sideMenu','sidebar'],['footer','footer']])fetch(`/partials/${file}.html`).then(response=>{if(!response.ok)throw new Error('Could not load '+file);return response.text()}).then(html=>{document.getElementById(id).innerHTML=html;if(id==='header')document.dispatchEvent(new Event('header:ready'));}).catch(error=>console.warn(error.message));
   </script>
-  <script src="/preview/departure-playtimes/assets/page.js?v=20261230b" defer></script>
+  <script src="/preview/departure-playtimes/assets/page.js?v=20261124a" defer></script>
 </body>
 </html>

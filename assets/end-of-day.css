@@ -183,13 +183,6 @@
 .eod-report-message.is-error {color:#b72d37;}.dark .eod-report-message.is-error {color:#ffadb3;}
 .eod-report-date-picker {width:calc(100% - 48px);max-width:340px;margin:0 24px 20px;padding:13px;border:1px solid var(--tr-line);border-radius:12px;background:var(--tr-surface);animation:eod-report-enter 140ms ease-out;}
 .eod-report-date-picker[hidden] {display:none;}
-/* Keep the centered report and its trigger still as the pointer enters the calendar. */
-@media (any-hover:hover) {
-  .eod-report-dialog:not(.is-expanded) .eod-report-date-picker {
-    position:absolute;z-index:2;margin-top:-14px;background:var(--tr-menu);
-    box-shadow:0 12px 32px rgba(15,23,42,.16);
-  }
-}
 .eod-calendar {max-width:340px;margin:auto;}
 .eod-calendar-navigation {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;color:var(--tr-text);font-size:12px;font-weight:600;}
 .eod-calendar-navigation > div {display:flex;gap:6px;}

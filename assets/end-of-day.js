@@ -435,11 +435,11 @@
     reportState.request++;reportState.model=null;reportState.start=start;reportState.end=end;reportState.pendingStart=start;reportState.pendingEnd=end;reportState.selecting=false;
     $('weekReportContent').innerHTML='';$('reportDateLabel').textContent=reportRangeLabel(start,end);reportMessage('');controls();return true;
   }
-  function toggleReportDates(open,{focus=true}={}) {
+  function toggleReportDates(open) {
     if(open&&(reportState.busy||reportState.printing))return;
     $('reportDatePicker').hidden=!open;$('selectReportDates').setAttribute('aria-expanded',String(open));
     if(open) {
-      reportState.pendingStart=reportState.start;reportState.pendingEnd=reportState.end;reportState.selecting=false;reportState.month=monthStart(reportState.start);reportState.focusDate=reportState.start;renderCalendar();if(focus)$(`eod-calendar-${reportState.start}`)?.focus();
+      reportState.pendingStart=reportState.start;reportState.pendingEnd=reportState.end;reportState.selecting=false;reportState.month=monthStart(reportState.start);reportState.focusDate=reportState.start;renderCalendar();$(`eod-calendar-${reportState.start}`)?.focus();
     }
     controls();clampReportPosition();
   }
@@ -583,9 +583,7 @@
   }
   function init() {
     if(!$('endOfDayPage'))return;
-    const takeJumpPreview=window.pawsHoverDropdown?.($('openDateCalendar'),$('jumpDatePicker'),
-      ()=>toggleJumpCalendar(true,{focus:false}),()=>toggleJumpCalendar(false,{focus:false}));
-    $('openDateCalendar').addEventListener('click',()=>toggleJumpCalendar(takeJumpPreview?.()||$('jumpDatePicker').hidden));$('closeDateCalendar').addEventListener('click',()=>toggleJumpCalendar(false));
+    $('openDateCalendar').addEventListener('click',()=>toggleJumpCalendar($('jumpDatePicker').hidden));$('closeDateCalendar').addEventListener('click',()=>toggleJumpCalendar(false));
     $('jumpDate').addEventListener('change',commitJumpDate);$('jumpDate').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();commitJumpDate();}});
     $('jumpDatePicker').addEventListener('click',event=>{
       const day=event.target.closest('[data-jump-date]');if(day){$('jumpDate').value=formatJumpDate(day.dataset.jumpDate);commitJumpDate();return;}
@@ -602,9 +600,7 @@
     window.addEventListener('resize',()=>{endReportDrag();clampReportPosition();});
     $('weekReport').addEventListener('close',clearReport);$('weekReport').addEventListener('click',event=>{if(event.target===$('weekReport'))closeReport();});
     $('weekReport').addEventListener('cancel',event=>{if(!$('reportDatePicker').hidden){event.preventDefault();toggleReportDates(false);$('selectReportDates').focus();}});
-    const takeDatePreview=window.pawsHoverDropdown?.($('selectReportDates'),$('reportDatePicker'),
-      ()=>toggleReportDates(true,{focus:false}),()=>toggleReportDates(false));
-    $('selectReportDates').addEventListener('click',()=>toggleReportDates(takeDatePreview?.()||$('reportDatePicker').hidden));
+    $('selectReportDates').addEventListener('click',()=>toggleReportDates($('reportDatePicker').hidden));
     $('reportLastSeven').addEventListener('click',async()=>{const today=easternToday();if(updateReportRange(shiftDate(today,-6),today)){toggleReportDates(false);return prepareReport(reportState.start,reportState.end);}});
     $('reportCalendar').addEventListener('click',event=>{
       const date=event.target.closest('[data-calendar-date]');if(date)return chooseReportDate(date.dataset.calendarDate);

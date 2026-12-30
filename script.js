@@ -812,7 +812,7 @@ document.addEventListener('click', e => {
 })
 
 // Shared security code reuses this exact Supabase client and loads before navigation.
-const HQ_ASSET_VERSION = '20261230b'
+const HQ_ASSET_VERSION = '20261230a'
 const HQ_RESOURCE_PAGE = sidebarPath(window.location.href) === '/resource'
 let hqSecurityAssets = null
 
@@ -902,13 +902,6 @@ if (!HQ_RESOURCE_PAGE) {
 // Shared taskbar navigation, after existing auth and page initialization.
 if (!HQ_RESOURCE_PAGE && sidebarPath(window.location.href) !== '/login') {
   loadHqSharedStyle('/assets/paws-navigation.css')
-  // Pages can register dropdowns before the shared mouse enhancement finishes loading.
-  const dropdowns = loadHqSharedScript('/assets/hover-dropdowns.js', 'PawsDropdowns').catch(() => null)
-  window.pawsHoverDropdown = (...args) => {
-    let takePreview
-    dropdowns.then(api => { takePreview = api?.bind(...args) })
-    return () => takePreview?.()
-  }
   const loadNavigation = async () => {
     const transitionScript = document.createElement('script')
     transitionScript.src = `/assets/page-transition.js?v=${HQ_ASSET_VERSION}`
