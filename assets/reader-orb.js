@@ -4,7 +4,7 @@ import {MODE_DRAWS, resolvePreset} from './vendor/thinking-orbs-0.3.2/engine.es.
 const canvas = document.getElementById('workingOrb');
 const ctx = canvas.getContext('2d');
 if (ctx) {
-  const size = 20;
+  const size = canvas.width;
   const {mode, speed, opts} = resolvePreset('working', size);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = canvas.height = Math.round(size * dpr);

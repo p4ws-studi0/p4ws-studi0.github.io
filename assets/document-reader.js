@@ -186,23 +186,39 @@
       return Math.min(container.clientWidth - (phone ? 20 : 48),
         phone ? 720 : Math.max(570, Math.min(container.clientHeight * .9, 790)));
     }
-    function resize(next, x, y) {
+    // Keep the page and the point touched at the start of a pinch, even as
+    // the page counter changes or the midpoint travels across the screen.
+    function anchorAt(x, y) {
+      const hit = document.elementFromPoint(x, y)?.closest('.sheet');
+      const sheet = hit || sheets[current].node;
+      const rect = sheet.getBoundingClientRect();
+      const fraction = v => Math.max(0, Math.min(1, v));
+      return {sheet, u:fraction((x-rect.left)/rect.width), v:fraction((y-rect.top)/rect.height)};
+    }
+    function resize(next, x, y, anchor) {
       if (signal.aborted || !sheets.length || !container.clientWidth) return;
       zoom = Math.min(4, Math.max(.6, next));
       const nextWidth = Math.max(100, Math.round(baseWidth() * zoom));
-      const sheet = sheets[current].node;
-      const before = sheet.getBoundingClientRect();
       const bounds = container.getBoundingClientRect();
       x ??= bounds.left + bounds.width / 2;
       y ??= bounds.top + bounds.height / 2;
       const changed = width && width !== nextWidth;
+      if (changed && !anchor) anchor = anchorAt(x, y);
       width = nextWidth;
       stack.style.setProperty('--width', width + 'px');
       stack.classList.toggle('zoomed', zoom > 1);
-      if (changed && before.width) {
-        const after = sheet.getBoundingClientRect();
-        const scale = after.width / before.width;
-        container.scrollBy(after.left - x + (x - before.left)*scale, after.top - y + (y - before.top)*scale);
+      if (anchor) {
+        const {sheet, u, v} = anchor;
+        const rect = sheet.getBoundingClientRect();
+        const left = sheet.offsetLeft + u * rect.width - (x - bounds.left);
+        const top = sheet.offsetTop + v * rect.height - (y - bounds.top);
+        if (sheets.length === 1) {
+          // A short sheet may still fit the viewport at 2×. Preserve just
+          // enough of the blank space below it to allow the requested scroll.
+          const room = Math.max(0, Math.min(top, rect.height - rect.height / zoom));
+          stack.style.setProperty('--zoom-room', Math.ceil(room) + 'px');
+        }
+        container.scrollTo({left, top, behavior:'instant'});
       }
       $('scale').textContent = Math.round(zoom * 100) + '%';
       $('plus').disabled = zoom >= 4;
@@ -315,21 +331,30 @@
         resize(zoom > 1 ? 1 : 2, e.clientX, e.clientY);
       }
     });
-    const distance = (a,b) => Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+    function gesture([a,b]) {
+      return {
+        distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),
+        x:(a.clientX+b.clientX)/2, y:(a.clientY+b.clientY)/2
+      };
+    }
     on(container,'touchstart',e=>{
-      const [a,b] = e.touches;
-      if (b) pinch = {zoom, distance:distance(a,b)};
-    }, {passive:true});
-    on(container,'touchmove',e=>{
-      const [a,b] = e.touches;
-      if (!b || !pinch?.distance) return;
+      if (e.touches.length !== 2 || !sheets.length) return;
       if (e.cancelable) e.preventDefault();
-      resize(pinch.zoom*distance(a,b)/pinch.distance,(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);
+      const {distance, x, y} = gesture(e.touches);
+      pinch = {zoom, distance, anchor:anchorAt(x,y)};
+    }, {passive:false});
+    on(container,'touchmove',e=>{
+      if (e.touches.length !== 2 || !pinch?.distance) return;
+      if (e.cancelable) e.preventDefault();
+      const {distance, x, y} = gesture(e.touches);
+      resize(pinch.zoom*distance/pinch.distance, x, y, pinch.anchor);
     },{passive:false});
-    on(container,'touchend',()=>{
+    function endPinch() {
       if (pinch) ignoreTap = Date.now()+400;
       pinch = null;
-    },{passive:true});
+    }
+    on(container,'touchend',endPinch,{passive:true});
+    on(container,'touchcancel',endPinch,{passive:true});
     init().catch(unavailable);
     return destroy;
   }

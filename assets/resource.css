@@ -17,7 +17,8 @@ body, h1 { margin: 0 }
 }
 #loading a img { display: block }
 .reader-status { display: flex; align-items: center; gap: 9px }
-#workingOrb { width: 20px; height: 20px }
+#workingOrb { width: 32px; height: 32px; flex: none }
+#workingOrb:not([hidden]) + #message { font-size: 19px }
 #message { margin: 0; max-width: 38ch; font-weight: 550; letter-spacing: -.015em }
 #actions a { margin: 0 12px; color: inherit; text-underline-offset: 3px }
 #viewer {
@@ -51,6 +52,9 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .stack {
   display: grid; justify-items: center; width: max-content; min-width: 100%; gap: 18px;
   padding: 22px 0;
+}
+@media screen {
+  .stack.zoomed { align-content: start; min-height: calc(100% + var(--zoom-room, 0px)) }
 }
 .sheet {
   width: var(--width); background: white; position: relative;
@@ -88,7 +92,7 @@ label { font-size: 14px; color: #c1cbdb; gap: 4px; padding-right: 6px }
   .home img { width: 34px; height: 34px }
   header span, #fit, #scale { display: none }
   #download, #print { padding: 0 }
-  .stack { gap: 12px; padding: 12px 0 }
+  .stack { gap: 12px; padding: 12px 10px }
   nav { margin-top: 8px }
   #page { font-size: 16px }
 }
