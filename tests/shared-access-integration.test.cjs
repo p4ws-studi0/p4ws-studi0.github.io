@@ -223,6 +223,14 @@ function documentTab(result, search = '?key=printables-example') {
       maybeSingle() { return result; },
     };
   };
+  h.context.Blob = Blob;
+  const {invoke} = h.client.functions;
+  h.client.functions.invoke = async (name, opts) => {
+    if (name !== 'hq-document') return invoke(name,opts);
+    h.lookups.push([name, opts.body.file]); return result;
+  };
+  for (const id of ['viewer','download','name','content']) h.elements[id] = node('div');
+  h.elements.download.removeAttribute = name => { delete h.elements.download[name]; };
   h.elements.message = node('p');
   h.elements.actions = node('div');
   h.elements.actions.hidden = true;
@@ -230,15 +238,33 @@ function documentTab(result, search = '?key=printables-example') {
   return h;
 }
 
-test('an HQ document tab resolves just one approved resource, preserving Google query strings and sheet tabs', async () => {
-  for (const url of ['https://drive.google.com/file/d/test/view?usp=sharing', 'https://drive.google.com/file/d/test/view?pli=1',
-    'https://docs.google.com/document/d/test/edit', 'https://docs.google.com/spreadsheets/d/test/edit?gid=42#gid=42']) {
-    const h = documentTab({data: {url}});
+test('only the career chart continues to open its original sheet', async () => {
+  const url = 'https://docs.google.com/spreadsheets/d/test/edit?gid=42#gid=42';
+  const h = documentTab({data:{url}}, '?key=info-sheets-career-advancement-chart');
+  await h.start();
+  assert.deepEqual(h.lookups, [['resource_key', 'info-sheets-career-advancement-chart']]);
+  assert.deepEqual(h.redirects, [url]);
+  const invalid = documentTab({data:{url:'https://other.example/'}}, '?key=info-sheets-career-advancement-chart');
+  await invalid.start();
+  assert.deepEqual(invalid.redirects, []);
+});
+
+test('private documents use tab-local previews that clear on revocation', async () => {
+  for (const [key, ext] of [['printables-employee-handbook','pdf'],['printables-special-instructions-sheet','jpg'],
+    ['printables-grooming-notes-for-customer','png'],['price-sheets-puppy','png'],['info-sheets-2027-peak-calendar','png']]) {
+    const h = documentTab({data:new Blob(['example'])}, '?key=' + key);
     await h.start();
-    assert.deepEqual(h.lookups, [['resource_key', 'printables-example']]);
-    assert.deepEqual(h.redirects, [url]);
-    assert.deepEqual(h.storageMutations, []);
-    assert.ok(!h.scripts.some(src => src.includes('paws-navigation') || src.includes('knowledge-base')));
+    assert.deepEqual(h.lookups, [['hq-document',key + '.' + ext]]);
+    assert.deepEqual(h.redirects, []);
+    assert.equal(h.elements.viewer.hidden,false);
+    const link = h.elements.download.href;
+    assert.match(link,/^blob:/);
+    assert.equal(h.elements.content.children[0].src,link);
+    h.context.dispatchEvent({type:'paws-access-revoked'});
+    assert.equal(h.elements.download.href,undefined);
+    assert.equal(h.elements.content.children.length,0);
+    assert.equal(h.elements.viewer.hidden,true);
+    assert.deepEqual(h.storageMutations,[]);
   }
 });
 
@@ -260,8 +286,9 @@ test('a document lookup cannot redirect after an account switch, revocation, or 
     assert.equal(h.lookups.length, 1);
     if (reason === 'switch') h.state.session = session('different');
     else h.context.dispatchEvent({type: reason});
-    pending.resolve({data: {url: 'https://drive.google.com/file/d/test/view'}});
+    pending.resolve({data:new Blob(['stale'])});
     await flush();
+    assert.equal(h.elements.viewer.hidden, true);
     assert.deepEqual(h.redirects, []);
   }
 });

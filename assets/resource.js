@@ -1,42 +1,77 @@
-// A copied HQ link always goes back through the current staff check.
-// Google destinations are never stored in the page, URL parameters or client storage.
+// Document URLs are local to this tab. Only the career chart opens in Google.
 (() => {
   'use strict';
-  const message = document.getElementById('message');
-  const actions = document.getElementById('actions');
+  const el = id => document.getElementById(id);
   const key = new URLSearchParams(location.search).get('key');
-  const destination = /^https:\/\/(?:drive\.google\.com\/file\/d\/[\w-]+\/view|docs\.google\.com\/(?:document|spreadsheets)\/d\/[\w-]+\/edit)(?:\?(?:usp=sharing|pli=1|gid=\d+(?:#gid=\d+)?))?$/;
-  let generation = 0;
+  const chart = key === 'info-sheets-career-advancement-chart';
+  const image = key?.startsWith('price-sheets-') || key === 'info-sheets-2027-peak-calendar' ||
+    key === 'printables-grooming-notes-for-customer';
+  const ext = image ? 'png' : key === 'printables-special-instructions-sheet' ? 'jpg' : 'pdf';
+  const mime = {png:'image/png', jpg:'image/jpeg', pdf:'application/pdf'}[ext];
+  let generation = 0, objectUrl;
 
-  function unavailable() {
-    message.textContent = 'This document could not be opened.';
-    actions.hidden = false;
+  function clear() {
+    generation++;
+    el('viewer').hidden = true;
+    el('content').replaceChildren();
+    el('download').removeAttribute('href');
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = null;
+    el('message').hidden = false;
+    el('actions').hidden = true;
   }
 
-  if (!key || key.length > 96 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(key) ||
+  function unavailable() {
+    clear();
+    el('message').textContent = 'This document could not be opened. Check your connection and access.';
+    el('actions').hidden = false;
+  }
+
+  if (!key || key.length > 96 || !/^(printables|price-sheets|info-sheets)(-[a-z0-9]+)+$/.test(key) ||
       typeof supabaseClient === 'undefined' || typeof ensureHqAccessController !== 'function') {
     unavailable();
     return;
   }
 
-  window.addEventListener('paws-access-revoked', () => { generation++; });
-  window.addEventListener('pagehide', () => { generation++; });
+  window.addEventListener('paws-access-revoked', clear);
+  window.addEventListener('pagehide', clear);
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+  supabaseClient.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT') clear(); });
 
-  // script.js handles missing sessions, new staff enrollment and access notices.
   document.addEventListener('paws-access-change', async ({detail}) => {
-    const request = ++generation;
+    clear();
     if (!detail?.confirmed || detail.status !== 'allowed' || !detail.userId) return;
+    const request = generation;
+    el('message').textContent = 'Opening document…';
     try {
-      const {data, error} = await supabaseClient.from('hq_resource_links')
-        .select('url').eq('resource_key', key).maybeSingle();
+      const {data, error} = chart
+        ? await supabaseClient.from('hq_resource_links').select('url').eq('resource_key', key).maybeSingle()
+        : await supabaseClient.functions.invoke('hq-document', {body:{file:key + '.' + ext}});
       if (request !== generation) return;
-      if (error || typeof data?.url !== 'string' || !destination.test(data.url)) return unavailable();
-      // Ignore a response that arrives after sign-out or a change of account.
+      if (error || !data) return unavailable();
       const current = await supabaseClient.auth.getSession();
       if (request !== generation) return;
       if (current.error || current.data?.session?.user?.id !== detail.userId) return unavailable();
-      location.replace(data.url);
+      if (chart) {
+        if (typeof data.url !== 'string' || !/^https:\/\/docs\.google\.com\/spreadsheets\/d\/[\w-]+\/edit\?gid=\d+#gid=\d+$/.test(data.url)) return unavailable();
+        location.replace(data.url);
+        return;
+      }
+      if (!(data instanceof Blob) || !data.size) return unavailable();
+      const title = key.replace(/^(printables|price-sheets|info-sheets)-/, '').split('-')
+        .map(w => ['sop','opg'].includes(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)).join(' ');
+      document.title = title + ' · Paws HQ';
+      el('name').textContent = title;
+      const preview = document.createElement(ext === 'pdf' ? 'iframe' : 'img');
+      preview.title = title;
+      preview.alt = title;
+      objectUrl = URL.createObjectURL(data.slice(0, data.size, mime));
+      preview.src = objectUrl;
+      el('content').replaceChildren(preview);
+      el('download').href = objectUrl;
+      el('download').download = title + '.' + ext;
+      el('message').hidden = true;
+      el('viewer').hidden = false;
     } catch {
       if (request === generation) unavailable();
     }

@@ -15,6 +15,10 @@ entrypoint = "./functions/hq-slack-access-sync/index.ts"
 verify_jwt = true
 entrypoint = "./functions/hq-workspace-access/index.ts"
 
+[functions.hq-document]
+verify_jwt = true
+entrypoint = "./functions/hq-document/index.ts"
+
 [functions.hq-map-occupancy]
 verify_jwt = true
 entrypoint = "./functions/hq-map-occupancy/index.ts"
