@@ -8,11 +8,20 @@
 body, h1 { margin: 0 }
 [hidden] { display: none !important }
 #loading {
-  position: fixed; inset: 0; display: grid; justify-items: center; align-content: center;
-  z-index: 1; background: var(--stage); gap: 14px; padding: 20px; text-align: center;
+  position: fixed; inset: 0; display: grid; place-items: center; overflow: auto;
+  z-index: 1; background: var(--stage); padding: 16px; text-align: center;
 }
-#loading a img { display: block }
-.reader-status { display: flex; align-items: center; gap: 9px }
+header, .loading-card {
+  color-scheme: dark; color: #f4f6fb; background: #20242d; --rule: #373d48;
+}
+.loading-card {
+  display: grid; justify-items: center; gap: 14px; width: min(100%, 440px);
+  padding: 20px 24px 26px; border-radius: 16px;
+  box-shadow: 0 2px 5px #0e192d14, 0 12px 32px #0e192d24, inset 0 0 0 1px #ffffff0d;
+}
+.loading-heading { display: flex; align-items: center; gap: 10px; text-align: left }
+.loading-heading:has(#loadingName:empty) .home::after, #loadingName:empty { display: none }
+.reader-status { display: flex; align-items: center; gap: 9px; color: #d3dae6 }
 #workingOrb { width: 32px; height: 32px; flex: none }
 #workingOrb:not([hidden]) + #message { font-size: 19px }
 #message { margin: 0; max-width: 38ch; font-weight: 550; letter-spacing: -.015em }
@@ -22,14 +31,13 @@ body, h1 { margin: 0 }
   display: grid; height: 100vh; height: 100dvh; grid-template-rows: auto minmax(0, 1fr);
   isolation: isolate;
 }
-header, button, header a, nav, #pages, #sizing, label { display: flex; align-items: center }
+header, button, header a, .home, nav, #pages, #sizing, label { display: flex; align-items: center }
 header {
-  color-scheme: dark; color: #f4f6fb; background: #20242d; --rule: #373d48;
   padding: calc(13px + env(safe-area-inset-top)) max(var(--gutter),env(safe-area-inset-right)) 13px max(var(--gutter),env(safe-area-inset-left));
   border-bottom: 1px solid var(--rule); gap: 10px;
 }
-h1 { font-size: 16px; font-weight: 660; letter-spacing: -.4px; overflow-wrap: anywhere; margin-right: auto }
-button, header a {
+h1, #loadingName { font-size: 16px; font-weight: 660; letter-spacing: -.4px; overflow-wrap: anywhere; margin-right: auto }
+button, header a, .home {
   margin: 0; justify-content: center; gap: 8px; height: 42px; min-width: 42px; flex: none;
   font-family: inherit; font-size: 14px; font-weight: 600;
   text-decoration: none; background: transparent; color: inherit; padding: 0; border: none;
@@ -99,7 +107,7 @@ nav input {
 #scale { width: 66px }
 nav input:focus { background: #344660; outline: 2px solid #96bdff; outline-offset: -1px }
 @media (hover:hover) {
-  .home:hover, #loading > a:hover { opacity: .8 }
+  .home:hover { opacity: .8 }
   #download:hover { background: #323b4b }
   #print:not(:disabled):hover { background: #174ab9 }
   nav button:not(:disabled):hover, nav input:not(:focus):hover { background: #ffffff1f }
@@ -121,6 +129,13 @@ nav input:focus { background: #344660; outline: 2px solid #96bdff; outline-offse
   #viewer { --button-size: 40px; --dock-gap: max(12px,env(safe-area-inset-bottom)) }
   nav input { font-size: 16px }
   #scale { width: 78px }
+}
+@media (max-width:460px) {
+  .loading-card { padding: 16px 16px 22px; gap: 12px }
+  .loading-heading { gap: 6px }
+  .loading-heading .home { font-size: 16px }
+  #loadingName { font-size: 15px; line-height: 1.25 }
+  #workingOrb:not([hidden]) + #message { font-size: 17px }
 }
 @media (max-width:410px) {
   nav button { min-width: 36px }

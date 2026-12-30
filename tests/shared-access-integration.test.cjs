@@ -237,7 +237,7 @@ function documentTab(result, search = '?key=printables-example') {
       return () => { h.preview = null; };
     }
   };
-  for (const id of ['loading','viewer','download','name','content','workingOrb']) h.elements[id] = node('div');
+  for (const id of ['loading','loadingName','viewer','download','name','content','workingOrb']) h.elements[id] = node('div');
   h.elements.download.removeAttribute = name => { delete h.elements.download[name]; };
   h.elements.message = node('p');
   h.elements.actions = node('div');
@@ -255,6 +255,17 @@ test('only the career chart continues to open its original sheet', async () => {
   const invalid = documentTab({data:{url:'https://other.example/'}}, '?key=info-sheets-career-advancement-chart');
   await invalid.start();
   assert.deepEqual(invalid.redirects, []);
+});
+
+test('the loading card uses the same title as the viewer before the file arrives', async () => {
+  const pending = deferred();
+  const h = documentTab(pending.promise, '?key=printables-special-instructions-sheet');
+  await h.start();
+  assert.equal(h.elements.loadingName.textContent, 'Special Instructions Sheet');
+  assert.equal(h.elements.download.href, undefined);
+  pending.resolve({data:new Blob(['example'])});
+  await flush();
+  assert.equal(h.elements.name.textContent, h.elements.loadingName.textContent);
 });
 
 test('the secure viewer starts before window load and ignores a stale first page after revocation', async () => {
@@ -343,7 +354,8 @@ test('document lookup failures and unsafe destinations never fall back to a publ
   assert.deepEqual(invalid.redirects, []);
 });
 
-test('Reader keeps its crown and Paws HQ wordmark together as a home link', () => {
+test('the loading card and viewer both link the crown and Paws HQ wordmark home', () => {
   const html = fs.readFileSync(require.resolve('../resource.html'), 'utf8');
-  assert.match(html, /<a href="\/" class="home"[^>]*>\s*<img src="\/paws-crown\.png"[^>]*><span>Paws HQ<\/span>\s*<\/a>/);
+  const home = /<a href="\/" class="home"[^>]*>\s*<img src="\/paws-crown\.png"[^>]*><span>Paws HQ<\/span>\s*<\/a>/g;
+  assert.equal(html.match(home)?.length, 2);
 });

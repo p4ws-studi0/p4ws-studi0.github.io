@@ -39,6 +39,9 @@
     return;
   }
 
+  const title = key.replace('tour-questionarre','tour-questionnaire').replace(/^(printables|price-sheets|info-sheets)-/, '').split('-')
+    .map(w => ['sop','opg'].includes(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)).join(' ');
+  el('loadingName').textContent = title;
   if (!chart && ext === 'pdf') window.PawsReader?.preparePdf();
   window.addEventListener('paws-access-revoked', clear);
   window.addEventListener('pagehide', clear);
@@ -64,8 +67,6 @@
         return;
       }
       if (!(data instanceof Blob) || !data.size) return unavailable();
-      const title = key.replace('tour-questionarre','tour-questionnaire').replace(/^(printables|price-sheets|info-sheets)-/, '').split('-')
-        .map(w => ['sop','opg'].includes(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)).join(' ');
       document.title = title + ' · Paws HQ';
       el('name').textContent = title;
       const file = data.slice(0, data.size, mime);

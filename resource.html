@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Reader · Paws HQ</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/assets/resource.css?v=reader8">
+  <link rel="stylesheet" href="/assets/resource.css?v=reader9">
   <link rel="stylesheet" href="/assets/hq-access.css?v=20261230d">
   <link rel="preconnect" href="https://dppjgglaeieevsfwsbii.supabase.co" crossorigin>
   <link rel="modulepreload" href="/assets/vendor/thinking-orbs-0.3.2/index-B8WsUNf5.js">
@@ -16,18 +16,25 @@
   <script defer src="/assets/hq-access.js?v=20261230d"></script>
   <script defer src="/script.js?v=20261230d"></script>
   <script defer src="/assets/document-reader.js?v=reader8"></script>
-  <script defer src="/assets/resource.js?v=reader2"></script>
+  <script defer src="/assets/resource.js?v=reader9"></script>
 </head>
 <body>
   <main>
     <div id="loading">
-      <a href="/" aria-label="Paws HQ home" title="Paws HQ home"><img src="/paws-crown.png" alt="" width="62" height="62"></a>
-      <div class="reader-status">
-        <canvas id="workingOrb" width="32" height="32" aria-hidden="true"></canvas>
-        <p role="status" id="message">Loading secure viewer</p>
+      <div class="loading-card">
+        <div class="loading-heading">
+          <a href="/" class="home" aria-label="Paws HQ home" title="Paws HQ home">
+            <img src="/paws-crown.png" alt="" width="37" height="37"><span>Paws HQ</span>
+          </a>
+          <span id="loadingName"></span>
+        </div>
+        <div class="reader-status">
+          <canvas id="workingOrb" width="32" height="32" aria-hidden="true"></canvas>
+          <p role="status" id="message">Loading secure viewer</p>
+        </div>
+        <div id="actions" hidden><a href="">Try again</a><a href="/">Back to Paws HQ</a></div>
+        <noscript>Enable JavaScript and sign in to Paws HQ to open this document.</noscript>
       </div>
-      <div id="actions" hidden><a href="">Try again</a><a href="/">Back to Paws HQ</a></div>
-      <noscript>Enable JavaScript and sign in to Paws HQ to open this document.</noscript>
     </div>
     <section id="viewer" hidden>
       <header>
@@ -67,6 +74,6 @@
       </nav>
     </section>
   </main>
-  <script type="module" async src="/assets/reader-orb.js?v=reader3"></script>
+  <script type="module" async src="/assets/reader-orb.js?v=reader9"></script>
 </body>
 </html>
