@@ -977,7 +977,7 @@
 
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 
-  <script src="/script.js?v=20261230a"></script>
+  <script src="/script.js?v=20261230b"></script>
 
   <script>
 
@@ -1024,14 +1024,12 @@
 
       if (!priceSheetsButton || !priceSheetsMenu || !priceSheetsSearch) return;
 
-      function openPriceSheetsMenu() {
+      function openPriceSheetsMenu(focus = true) {
         priceSheetsMenu.classList.remove('hidden');
         priceSheetsChevron?.classList.add('rotate-180');
         priceSheetsButton.setAttribute('aria-expanded', 'true');
 
-        requestAnimationFrame(() => {
-          priceSheetsSearch.focus();
-        });
+        if (focus) priceSheetsSearch.focus({preventScroll: true});
       }
 
       function closePriceSheetsMenu() {
@@ -1049,10 +1047,12 @@
         priceSheetsNoResults?.classList.add('hidden');
       }
 
+      const takePreview = window.pawsHoverDropdown?.(priceSheetsButton, priceSheetsMenu,
+        () => openPriceSheetsMenu(false), closePriceSheetsMenu);
       priceSheetsButton.addEventListener('click', event => {
         event.stopPropagation();
 
-        if (priceSheetsMenu.classList.contains('hidden')) {
+        if (takePreview?.() || priceSheetsMenu.classList.contains('hidden')) {
           openPriceSheetsMenu();
         } else {
           closePriceSheetsMenu();

@@ -497,7 +497,13 @@
     if(!option){$('dogSearch').removeAttribute('aria-activedescendant');return;}
     option.classList.add('is-active');
     $('dogSearch').setAttribute('aria-activedescendant',option.id);
-    if(scroll)option.scrollIntoView({block:'nearest'});
+    if(scroll) {
+      // Scroll only the options, never the page underneath a hovered picker.
+      const list=$('dogOptions');
+      const bounds=option.getBoundingClientRect(),view=list.getBoundingClientRect();
+      if(bounds.top<view.top)list.scrollTop+=bounds.top-view.top;
+      else if(bounds.bottom>view.bottom)list.scrollTop+=bounds.bottom-view.bottom;
+    }
   }
   function updateDogScrollHint() {
     const list=$('dogOptions');
@@ -537,21 +543,25 @@
     function sizeList() {
       if(window.visualViewport)list.style.setProperty('--dog-viewport',`${window.visualViewport.height}px`);
     }
-    function open() {
-      if(button.disabled||!menu.hidden)return;
-      menu.hidden=false;
-      button.setAttribute('aria-expanded','true');
-      search.focus({preventScroll:true});
-      sizeList();
-      renderDogOptions();
-      menu.scrollIntoView({block:'nearest'});
+    function open(focus=true) {
+      if(button.disabled)return;
+      if(menu.hidden){
+        menu.hidden=false;
+        button.setAttribute('aria-expanded','true');
+        sizeList();
+        renderDogOptions();
+      }
+      if(focus){search.focus({preventScroll:true});menu.scrollIntoView({block:'nearest'});}
     }
     function choose(option) {
       if(!option)return;
       selectDog(option.dataset.dogId);
       closeDogMenu(true);
     }
-    button.addEventListener('click',()=>menu.hidden?open():closeDogMenu(true));
+    const takePreview=window.pawsHoverDropdown?.(button,menu,()=>open(false),()=>closeDogMenu());
+    button.addEventListener('click',()=>{
+      if(takePreview?.()||menu.hidden)open();else closeDogMenu(true);
+    });
     button.addEventListener('keydown',event=>{
       if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();open();}
     });
