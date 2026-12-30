@@ -1,0 +1,114 @@
+* { box-sizing: border-box }
+:root {
+  --surface: #fff; --stage: #edf1f6; --ink: #192338; --rule: #dce2ec;
+  --hover: #eff3f9; --blue: #245edf; --gutter: 24px;
+  font: 500 15px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: var(--ink); background: var(--stage); -webkit-font-smoothing: antialiased;
+}
+.dark {
+  color-scheme: dark; --surface: #20242d; --stage: #141820; --ink: #f4f6fb;
+  --rule: #373d48; --hover: #323b4b; --blue: #3468dc;
+}
+body, h1 { margin: 0 }
+[hidden] { display: none !important }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+#loading {
+  position: fixed; inset: 0; display: grid; justify-items: center; align-content: center;
+  padding: 20px; text-align: center;
+}
+#loading a img { display: block }
+#loading i { background: #99b7ef52; width: 96px; height: 3px; border-radius: 3px; overflow: hidden; margin: 10px }
+#loading:has(#actions:not([hidden])) i { display: none }
+#loading i::before {
+  content: ''; display: block; background: #5585ee; width: 46%; height: 100%;
+  animation: slide 1.15s ease-in-out infinite alternate;
+}
+@keyframes slide { to { transform: translateX(118%) } }
+@media (prefers-reduced-motion:reduce) { #loading i::before { animation: none; width: 100% } }
+#actions a { margin: 0 12px; color: inherit; text-underline-offset: 3px }
+#viewer {
+  display: grid; height: 100vh; height: 100dvh; grid-template-rows: auto minmax(0, 1fr) auto;
+  padding-bottom: max(14px,env(safe-area-inset-bottom));
+}
+header, button, header a, nav, #pages, label { display: flex; align-items: center }
+header {
+  background: var(--surface); padding: calc(13px + env(safe-area-inset-top)) max(var(--gutter),env(safe-area-inset-right)) 13px max(var(--gutter),env(safe-area-inset-left));
+  border-bottom: 1px solid var(--rule); gap: 10px;
+}
+h1 { font-size: 16px; font-weight: 660; letter-spacing: -.4px; overflow-wrap: anywhere; margin-right: auto }
+button, header a {
+  margin: 0; justify-content: center; gap: 8px; height: 42px; min-width: 42px; flex: none;
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  text-decoration: none; background: transparent; color: inherit; padding: 0; border: none;
+  border-radius: 9px; cursor: pointer; touch-action: manipulation;
+}
+.home { min-width:44px; min-height:44px; font-size: 17px; font-weight: 720; letter-spacing: -.6px; gap: 10px }
+.home::after { content: ''; width: 1px; height: 22px; background: var(--rule); margin: 0 5px }
+#download { color: white; background: var(--blue); padding: 0 16px }
+#print { padding: 0 12px }
+button:disabled { opacity: .36; cursor: default }
+:focus-visible { outline: 3px solid #7facff; outline-offset: -3px }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+#content {
+  position: relative; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  scrollbar-color: #8b98ad88 transparent; min-height: 0; min-width: 0;
+  touch-action: pan-x pan-y; overflow-anchor: none;
+}
+.stack {
+  display: grid; justify-items: center; width: max-content; min-width: 100%; gap: 18px;
+  padding: 22px 0;
+}
+.sheet {
+  width: var(--width); background: white; position: relative;
+  box-shadow: 0 2px 8px #16253e0d, 0 0 0 1px #16253e0d; cursor: zoom-in;
+}
+.sheet img, .sheet canvas { display: block; width: 100%; height: auto; user-select: none }
+.sheet canvas { position: absolute; inset: 0; height: 100%; pointer-events: none }
+.zoomed .sheet { cursor: zoom-out }
+#feedback { text-align: center; align-self: center; grid-row: 2; padding: 22px; grid-column: 1 }
+#content { grid-row: 2; grid-column: 1 }
+nav {
+  background: #202b3f; color: white; justify-self: center; padding: 4px; border-radius: 15px;
+  margin-top: 12px; box-shadow: 0 4px 14px #172c5026,0 1px 2px #0001;
+  border: 1px solid #ffffff17; font-variant-numeric: tabular-nums;
+}
+#pages::after { content: ''; background: #ffffff30; width: 1px; height: 21px; margin: 0 5px }
+#scale { min-width: 56px; font-size: 13px }
+label { font-size: 14px; color: #c1cbdb; gap: 4px; padding-right: 6px }
+#page {
+  color: white; background: transparent; border: 0; border-radius: 5px; font: inherit;
+  font-weight: 650; text-align: center; padding: 6px 2px; min-width: 24px;
+}
+#page:focus { background: #344660 }
+@media (hover:hover) {
+  .home:hover, #loading > a:hover { opacity: .8 }
+  #print:not(:disabled):hover { background: var(--hover) }
+  #download:hover { background: #174ab9 }
+  nav button:not(:disabled):hover, #page:hover { background: #ffffff1f }
+}
+@media (max-width:720px) {
+  :root { --gutter: 12px }
+  header { gap: 5px; padding-block: calc(9px + env(safe-area-inset-top)) 9px }
+  h1 { font-size: clamp(14px,4.1vw,16px); line-height: 1.2 }
+  .home { gap: 5px }
+  .home img { width: 34px; height: 34px }
+  header span, #fit, #scale { display: none }
+  #download, #print { padding: 0 }
+  .stack { gap: 12px; padding: 12px 0 }
+  nav { margin-top: 8px }
+  #page { font-size: 16px }
+}
+@media (max-height:480px) {
+  header { padding-block: 4px }
+  nav { margin-top: 4px; padding-block: 1px }
+  #viewer { padding-bottom: max(4px,env(safe-area-inset-bottom)) }
+}
+@media print {
+  header, nav, #loading { display: none }
+  html, body, #viewer, #content, .stack { display: block; width: auto; height: auto; overflow: visible; padding: 0; background: white }
+  .sheet { width: auto; box-shadow: none; break-inside: avoid; break-after: page }
+  .sheet img + canvas { display: none }
+  .sheet img { object-fit: contain; max-height: 97vh }
+}
+
+.print-frame { position: fixed; top: 0; left: -100vw; width: 1px; height: 1px; border: 0 }

@@ -229,7 +229,14 @@ function documentTab(result, search = '?key=printables-example') {
     if (name !== 'hq-document') return invoke(name,opts);
     h.lookups.push([name, opts.body.file]); return result;
   };
-  for (const id of ['viewer','download','name','content']) h.elements[id] = node('div');
+  h.context.PawsReader = {
+    preparePdf() { h.preparedPdf = true; },
+    open({url, file, title}) {
+      h.preview = {url, file, title};
+      return () => { h.preview = null; };
+    }
+  };
+  for (const id of ['loading','viewer','download','name','content']) h.elements[id] = node('div');
   h.elements.download.removeAttribute = name => { delete h.elements.download[name]; };
   h.elements.message = node('p');
   h.elements.actions = node('div');
@@ -259,9 +266,12 @@ test('private documents use tab-local previews that clear on revocation', async 
     assert.equal(h.elements.viewer.hidden,false);
     const link = h.elements.download.href;
     assert.match(link,/^blob:/);
-    assert.equal(h.elements.content.children[0].src,link);
+    assert.equal(h.preview.url,link);
+    assert.equal(h.preview.file.type,{jpg:'image/jpeg',png:'image/png',pdf:'application/pdf'}[ext]);
+    assert.equal(Boolean(h.preparedPdf),ext==='pdf');
     h.context.dispatchEvent({type:'paws-access-revoked'});
     assert.equal(h.elements.download.href,undefined);
+    assert.equal(h.preview,null);
     assert.equal(h.elements.content.children.length,0);
     assert.equal(h.elements.viewer.hidden,true);
     assert.deepEqual(h.storageMutations,[]);
@@ -305,4 +315,9 @@ test('document lookup failures and unsafe destinations never fall back to a publ
   await invalid.start();
   assert.deepEqual(invalid.lookups, []);
   assert.deepEqual(invalid.redirects, []);
+});
+
+test('Reader keeps its crown and Paws HQ wordmark together as a home link', () => {
+  const html = fs.readFileSync(require.resolve('../resource.html'), 'utf8');
+  assert.match(html, /<a href="\/" class="home"[^>]*>\s*<img src="\/paws-crown\.png"[^>]*><span>Paws HQ<\/span>\s*<\/a>/);
 });

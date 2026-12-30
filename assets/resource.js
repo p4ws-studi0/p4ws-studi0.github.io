@@ -8,22 +8,25 @@
     key === 'printables-grooming-notes-for-customer';
   const ext = image ? 'png' : key === 'printables-special-instructions-sheet' ? 'jpg' : 'pdf';
   const mime = {png:'image/png', jpg:'image/jpeg', pdf:'application/pdf'}[ext];
-  let generation = 0, objectUrl;
+  let generation = 0, objectUrl, closeReader;
 
   function clear() {
     generation++;
+    closeReader?.();
+    closeReader = null;
     el('viewer').hidden = true;
     el('content').replaceChildren();
     el('download').removeAttribute('href');
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = null;
-    el('message').hidden = false;
+    el('loading').hidden = false;
     el('actions').hidden = true;
   }
 
   function unavailable() {
     clear();
     el('message').textContent = 'This document could not be opened. Check your connection and access.';
+    el('message').classList.remove('sr-only');
     el('actions').hidden = false;
   }
 
@@ -33,6 +36,7 @@
     return;
   }
 
+  if (!chart && ext === 'pdf') window.PawsReader?.preparePdf();
   window.addEventListener('paws-access-revoked', clear);
   window.addEventListener('pagehide', clear);
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
@@ -42,6 +46,7 @@
     clear();
     if (!detail?.confirmed || detail.status !== 'allowed' || !detail.userId) return;
     const request = generation;
+    el('message').classList.add('sr-only');
     el('message').textContent = 'Opening document…';
     try {
       const {data, error} = chart
@@ -58,20 +63,17 @@
         return;
       }
       if (!(data instanceof Blob) || !data.size) return unavailable();
-      const title = key.replace(/^(printables|price-sheets|info-sheets)-/, '').split('-')
+      const title = key.replace('tour-questionarre','tour-questionnaire').replace(/^(printables|price-sheets|info-sheets)-/, '').split('-')
         .map(w => ['sop','opg'].includes(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)).join(' ');
       document.title = title + ' · Paws HQ';
       el('name').textContent = title;
-      const preview = document.createElement(ext === 'pdf' ? 'iframe' : 'img');
-      preview.title = title;
-      preview.alt = title;
-      objectUrl = URL.createObjectURL(data.slice(0, data.size, mime));
-      preview.src = objectUrl;
-      el('content').replaceChildren(preview);
+      const file = data.slice(0, data.size, mime);
+      objectUrl = URL.createObjectURL(file);
       el('download').href = objectUrl;
       el('download').download = title + '.' + ext;
-      el('message').hidden = true;
+      el('loading').hidden = true;
       el('viewer').hidden = false;
+      closeReader = window.PawsReader.open({url:objectUrl, file, title});
     } catch {
       if (request === generation) unavailable();
     }
