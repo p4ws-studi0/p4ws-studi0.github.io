@@ -17,7 +17,7 @@
 
   function open({url, file, title, onReady}) {
     const isPdf = file.type === 'application/pdf';
-    const viewer = $('viewer'), container = $('content'), scale = $('scale');
+    const viewer = $('viewer'), container = $('content'), scale = $('scale'), fit = $('fit');
     const stack = document.createElement('div');
     stack.className = 'stack';
     const session = new AbortController();
@@ -243,6 +243,11 @@
         container.scrollTo({left, top, behavior:'instant'});
       }
       if (document.activeElement !== scale) scale.value = zoomText();
+      const reset = zoom !== 1;
+      fit.classList.toggle('reset', reset);
+      fit.title = reset ? 'Reset zoom to 100%' : 'Fit to width';
+      fit.setAttribute('aria-label', fit.title);
+      fit.disabled = !reset && width === container.clientWidth - 20;
       $('plus').disabled = zoom >= 4;
       $('minus').disabled = zoom <= .6;
       if (changed) {
@@ -347,8 +352,7 @@
       if (e.key === 'Escape') scale.value = zoomText();
       scale.blur();
     });
-    on($('reset'),'click',()=>resize(1));
-    on($('fit'),'click',()=>resize((container.clientWidth-20)/baseWidth()));
+    on(fit,'click',()=>resize(zoom === 1 ? (container.clientWidth-20)/baseWidth() : 1));
     on($('print'),'click',print);
     on(container,'scroll',()=>{
       if (!raf) raf = requestAnimationFrame(()=>{ raf = 0; syncPage(); });

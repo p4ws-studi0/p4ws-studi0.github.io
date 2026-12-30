@@ -5,9 +5,9 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const source = fs.readFileSync(require.resolve('../assets/document-reader.js'), 'utf8');
 
-// Model a short, wide price sheet on a phone. Round and clamp scroll positions
+// Model a short, wide price sheet on a phone by default. Round and clamp scroll positions
 // like a browser so accumulated errors across many touch events are observable.
-async function phone() {
+async function openReader(viewportWidth=390) {
   const node = () => ({
     dataset:{}, style:{setProperty(k,v){this[k]=v;}}, classList:{toggle(){}},
     addEventListener(type,fn){this[type]=fn;}, setAttribute(){}, replaceChildren(){}, append(){}, select(){}
@@ -18,8 +18,8 @@ async function phone() {
   const size = () => parseFloat(stack.style['--width']) || 370;
   const height = () => size()*img.naturalHeight/img.naturalWidth;
   Object.assign(content, {
-    clientWidth:390, clientHeight:707,
-    getBoundingClientRect:()=>({left:0,top:63,width:390,height:707}),
+    clientWidth:viewportWidth, clientHeight:707,
+    getBoundingClientRect:()=>({left:0,top:63,width:viewportWidth,height:707}),
     scrollTo({left=0,top=0}={}) {
       const room = parseFloat(stack.style['--zoom-room']) || 0;
       this.scrollLeft = Math.round(Math.max(0,Math.min(left,size()-370)));
@@ -36,7 +36,7 @@ async function phone() {
   const elements = [stack,img,sheet];
   const document = {...node(),getElementById:get,createElement:()=>elements.shift(),elementFromPoint:()=>sheet};
   class Observer { observe(){} disconnect(){} }
-  const window = {innerWidth:390,getSelection:()=>null};
+  const window = {innerWidth:viewportWidth,getSelection:()=>null};
   vm.runInNewContext(source,{document,window,AbortController,ResizeObserver:Observer,IntersectionObserver:Observer,
     setTimeout,clearTimeout,requestAnimationFrame(fn){fn();},cancelAnimationFrame(){}});
   await new Promise(resolve=>window.PawsReader.open({file:{type:'image/png'},onReady:resolve}));
@@ -46,7 +46,7 @@ async function phone() {
 }
 
 test('typed zoom accepts percentages and decimals and preserves the existing zoom limits', async()=>{
-  const {get,size} = await phone();
+  const {get,size} = await openReader();
   const scale = get('scale');
   const press = key => scale.keydown({key,preventDefault(){}});
   assert.equal(scale.value,'100%');
@@ -70,12 +70,31 @@ test('typed zoom accepts percentages and decimals and preserves the existing zoo
   scale.value = '40';
   scale.blur();
   assert.deepEqual([scale.value,get('minus').disabled],['60%',true]);
-  get('reset').click();
+  get('fit').click();
   assert.deepEqual([scale.value,size()],['100%',370]);
 });
 
+test('one control fits the page to desktop width and restores the default zoom', async()=>{
+  const {get,size} = await openReader(1200);
+  const fit = get('fit'), initial = size();
+  assert.equal(fit.title, 'Fit to width');
+  assert.equal(fit.disabled, false);
+  fit.click();
+  assert.equal(size(),1180);
+  assert.equal(fit.title, 'Reset zoom to 100%');
+  fit.click();
+  assert.equal(size(),initial);
+  assert.equal(fit.title, 'Fit to width');
+  const mobile = await openReader();
+  assert.equal(mobile.get('fit').disabled,true);
+  mobile.get('plus').click();
+  assert.equal(mobile.get('fit').disabled,false);
+  mobile.get('fit').click();
+  assert.equal(mobile.size(),370);
+});
+
 test('edge fades track the clipped sheet and ignore blank space below a short document', async()=>{
-  const {get,content} = await phone();
+  const {get,content} = await openReader();
   const edges = () => { content.scroll(); return get('viewer').dataset.fade; };
   assert.equal(edges(),'');
   get('scale').value = '200';
@@ -91,12 +110,12 @@ test('edge fades track the clipped sheet and ignore blank space below a short do
   assert.equal(edges(),'top bottom left right');
   content.scrollTo({top:2000,left:2000});
   assert.equal(edges(),'top left');
-  get('reset').click();
+  get('fit').click();
   assert.equal(edges(),'');
 });
 
 test('tap keeps a point on a short page stationary even when the enlarged sheet fits on screen', async()=>{
-  const {content,tap,size}=await phone();
+  const {content,tap,size}=await openReader();
   tap(310,295);
   assert.equal(size(),740);
   assert.equal(content.scrollLeft,300);
@@ -106,7 +125,7 @@ test('tap keeps a point on a short page stationary even when the enlarged sheet 
 });
 
 test('a moving pinch follows its original page point without rounding drift or a second tap', async()=>{
-  const {content,tap,touch,size}=await phone();
+  const {content,tap,touch,size}=await openReader();
   touch('touchstart',110,175,60);
   for (let i=1;i<=100;i++) {
     const f=i/100;
