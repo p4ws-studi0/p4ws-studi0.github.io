@@ -17,7 +17,7 @@
 
   function open({url, file, title, onReady}) {
     const isPdf = file.type === 'application/pdf';
-    const container = $('content');
+    const viewer = $('viewer'), container = $('content'), scale = $('scale');
     const stack = document.createElement('div');
     stack.className = 'stack';
     const session = new AbortController();
@@ -26,7 +26,10 @@
     const sheets = [], near = new Set();
     let worker, task, pdf, frame, current = 0, zoom = 1, width = 0, raf = 0, timer = 0;
     let pinch, ignoreTap = 0, failed = false;
-    const viewport = new ResizeObserver(() => resize(zoom));
+    const viewport = new ResizeObserver(entries => {
+      if (entries.some(entry => entry.target === container)) resize(zoom);
+      syncPage();
+    });
     const visible = new IntersectionObserver(entries => {
       for (const entry of entries) {
         const item = sheets[Number(entry.target.dataset.page)];
@@ -70,12 +73,14 @@
       if (task) task.destroy().catch(() => {}).finally(() => worker.destroy());
       else worker?.destroy();
       container.replaceChildren();
+      delete viewer.dataset.fade;
       $('feedback').hidden = true;
     }
 
     function unavailable() {
       if (signal.aborted || failed) return;
       failed = true;
+      delete viewer.dataset.fade;
       $('controls').hidden = true;
       $('feedback').textContent = 'Preview unavailable. Download the original to open it.';
       $('feedback').hidden = false;
@@ -162,8 +167,22 @@
       for (const item of near) void draw(item);
     }
 
+    function syncEdges() {
+      // Measure the sheets themselves, excluding toolbar clearance and pinch padding.
+      const bounds = container.getBoundingClientRect();
+      const first = sheets[0].node.getBoundingClientRect();
+      const last = sheets.length === 1 ? first : sheets[sheets.length - 1].node.getBoundingClientRect();
+      const edges = [];
+      if (first.top < bounds.top - .5) edges.push('top');
+      if (last.bottom > bounds.top + container.clientHeight + .5) edges.push('bottom');
+      if (first.left < bounds.left - .5) edges.push('left');
+      if (first.right > bounds.left + container.clientWidth + .5) edges.push('right');
+      const fade = edges.join(' ');
+      if (viewer.dataset.fade !== fade) viewer.dataset.fade = fade;
+    }
     function syncPage() {
-      raf = 0;
+      if (failed || signal.aborted || !sheets.length) return;
+      syncEdges();
       if (sheets.length < 2) return;
       const mark = container.scrollTop + container.clientHeight * .4;
       let i = current;
@@ -185,6 +204,9 @@
       const phone = window.innerWidth <= 720;
       return Math.min(container.clientWidth - (phone ? 20 : 48),
         phone ? 720 : Math.max(570, Math.min(container.clientHeight * .9, 790)));
+    }
+    function zoomText() {
+      return Math.round(zoom * 10000) / 100 + '%';
     }
     // Keep the page and the point touched at the start of a pinch, even as
     // the page counter changes or the midpoint travels across the screen.
@@ -220,7 +242,7 @@
         }
         container.scrollTo({left, top, behavior:'instant'});
       }
-      $('scale').textContent = Math.round(zoom * 100) + '%';
+      if (document.activeElement !== scale) scale.value = zoomText();
       $('plus').disabled = zoom >= 4;
       $('minus').disabled = zoom <= .6;
       if (changed) {
@@ -256,6 +278,7 @@
       resize(1);
       syncPage();
       viewport.observe(container);
+      viewport.observe(stack);
       if (isPdf) for (const {node} of sheets) visible.observe(node);
       else {
         sampleImage();
@@ -311,10 +334,25 @@
     });
     on($('minus'),'click',()=>resize(zoom-.25));
     on($('plus'),'click',()=>resize(zoom+.25));
-    on($('scale'),'click',()=>resize(1));
+    on(scale,'focus',()=>scale.select());
+    on(scale,'blur',()=>{
+      if (scale.value === zoomText()) return;
+      const value = scale.value.trim().replace(/\s*%$/, '').replace(',', '.');
+      if (/^\d+(?:\.\d*)?$/.test(value) && Number(value) > 0) resize(Number(value)/100);
+      scale.value = zoomText();
+    });
+    on(scale,'keydown',e=>{
+      if (e.key !== 'Enter' && e.key !== 'Escape') return;
+      e.preventDefault();
+      if (e.key === 'Escape') scale.value = zoomText();
+      scale.blur();
+    });
+    on($('reset'),'click',()=>resize(1));
     on($('fit'),'click',()=>resize((container.clientWidth-20)/baseWidth()));
     on($('print'),'click',print);
-    on(container,'scroll',()=>{ if (!raf) raf = requestAnimationFrame(syncPage); },{passive:true});
+    on(container,'scroll',()=>{
+      if (!raf) raf = requestAnimationFrame(()=>{ raf = 0; syncPage(); });
+    },{passive:true});
     on(document,'keydown',e=>{
       if (onReady || !sheets.length || failed || e.defaultPrevented || e.target.matches('input,dialog *')) return;
       if (e.ctrlKey || e.metaKey) {

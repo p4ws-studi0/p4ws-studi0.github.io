@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>Reader · Paws HQ</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/assets/resource.css?v=reader4">
+  <link rel="stylesheet" href="/assets/resource.css?v=reader5">
   <link rel="stylesheet" href="/assets/hq-access.css?v=20261230d">
   <link rel="preconnect" href="https://dppjgglaeieevsfwsbii.supabase.co" crossorigin>
   <link rel="modulepreload" href="/assets/vendor/thinking-orbs-0.3.2/index-B8WsUNf5.js">
@@ -15,7 +15,7 @@
   <script defer src="/assets/vendor/supabase-2.121.0.js"></script>
   <script defer src="/assets/hq-access.js?v=20261230d"></script>
   <script defer src="/script.js?v=20261230d"></script>
-  <script defer src="/assets/document-reader.js?v=reader3"></script>
+  <script defer src="/assets/document-reader.js?v=reader5"></script>
   <script defer src="/assets/resource.js?v=reader2"></script>
 </head>
 <body>
@@ -53,9 +53,12 @@
           <button id="next" aria-label="Next page" title="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
         </div>
         <button id="minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-        <button id="scale" aria-label="Reset zoom" title="Reset zoom">100%</button>
+        <input id="scale" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-label="Zoom percentage" title="Zoom percentage (60–400%)" value="100%">
         <button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
-        <button id="fit" aria-label="Fit to width" title="Fit to width"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16M21 4v16M6 12h12m-3-3 3 3-3 3m-6 0-3-3 3-3"/></svg></button>
+        <div id="sizing">
+          <button id="reset" aria-label="Reset zoom to 100%" title="Reset zoom to 100%">1:1</button>
+          <button id="fit" aria-label="Fit to width" title="Fit to width"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16M21 4v16M6 12h12m-3-3 3 3-3 3m-6 0-3-3 3-3"/></svg></button>
+        </div>
       </nav>
     </section>
   </main>

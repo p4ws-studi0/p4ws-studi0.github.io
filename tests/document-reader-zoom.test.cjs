@@ -10,7 +10,7 @@ const source = fs.readFileSync(require.resolve('../assets/document-reader.js'), 
 async function phone() {
   const node = () => ({
     dataset:{}, style:{setProperty(k,v){this[k]=v;}}, classList:{toggle(){}},
-    addEventListener(type,fn){this[type]=fn;}, setAttribute(){}, replaceChildren(){}, append(){}
+    addEventListener(type,fn){this[type]=fn;}, setAttribute(){}, replaceChildren(){}, append(){}, select(){}
   });
   const nodes = {}, get = id => nodes[id] ??= node();
   const stack = node(), sheet = node(), img = {naturalWidth:370,naturalHeight:280,decode:async()=>{}};
@@ -28,19 +28,72 @@ async function phone() {
   });
   Object.assign(sheet, {
     offsetLeft:10,offsetTop:12,closest:()=>sheet,querySelector:s=>s==='img'?img:null,
-    getBoundingClientRect:()=>({width:size(),height:height(),left:10-content.scrollLeft,top:75-content.scrollTop})
+    getBoundingClientRect:()=>({
+      width:size(),height:height(),left:10-content.scrollLeft,top:75-content.scrollTop,
+      right:10-content.scrollLeft+size(),bottom:75-content.scrollTop+height()
+    })
   });
   const elements = [stack,img,sheet];
   const document = {...node(),getElementById:get,createElement:()=>elements.shift(),elementFromPoint:()=>sheet};
   class Observer { observe(){} disconnect(){} }
   const window = {innerWidth:390,getSelection:()=>null};
   vm.runInNewContext(source,{document,window,AbortController,ResizeObserver:Observer,IntersectionObserver:Observer,
-    setTimeout,clearTimeout,cancelAnimationFrame(){}});
+    setTimeout,clearTimeout,requestAnimationFrame(fn){fn();},cancelAnimationFrame(){}});
   await new Promise(resolve=>window.PawsReader.open({file:{type:'image/png'},onReady:resolve}));
   const tap = (clientX,clientY) => stack.click({clientX,clientY,target:sheet});
   const touch = (type,x,y,gap) => content[type]({touches:[-1,1].map(sign=>({clientX:x+sign*gap/2,clientY:y}))});
-  return {content,tap,touch,size};
+  return {content,tap,touch,size,get};
 }
+
+test('typed zoom accepts percentages and decimals and preserves the existing zoom limits', async()=>{
+  const {get,size} = await phone();
+  const scale = get('scale');
+  const press = key => scale.keydown({key,preventDefault(){}});
+  assert.equal(scale.value,'100%');
+  scale.value = '137.5%';
+  press('Enter');
+  assert.deepEqual([scale.value,size()],['137.5%',509]);
+  scale.value = '125,25';
+  scale.blur();
+  assert.equal(scale.value,'125.25%');
+  scale.value = '200';
+  press('Escape');
+  assert.equal(scale.value,'125.25%');
+  for (const invalid of ['', '0', '-8', '120px', '120%%']) {
+    scale.value = invalid;
+    scale.blur();
+    assert.equal(scale.value,'125.25%');
+  }
+  scale.value = '800';
+  press('Enter');
+  assert.deepEqual([scale.value,get('plus').disabled],['400%',true]);
+  scale.value = '40';
+  scale.blur();
+  assert.deepEqual([scale.value,get('minus').disabled],['60%',true]);
+  get('reset').click();
+  assert.deepEqual([scale.value,size()],['100%',370]);
+});
+
+test('edge fades track the clipped sheet and ignore blank space below a short document', async()=>{
+  const {get,content} = await phone();
+  const edges = () => { content.scroll(); return get('viewer').dataset.fade; };
+  assert.equal(edges(),'');
+  get('scale').value = '200';
+  get('scale').blur();
+  assert.equal(edges(),'top left right');
+  content.scrollTo({top:0,left:0});
+  assert.equal(edges(),'right');
+  get('scale').value = '400';
+  get('scale').blur();
+  content.scrollTo({top:0,left:0});
+  assert.equal(edges(),'bottom right');
+  content.scrollTo({top:50,left:50});
+  assert.equal(edges(),'top bottom left right');
+  content.scrollTo({top:2000,left:2000});
+  assert.equal(edges(),'top left');
+  get('reset').click();
+  assert.equal(edges(),'');
+});
 
 test('tap keeps a point on a short page stationary even when the enlarged sheet fits on screen', async()=>{
   const {content,tap,size}=await phone();
