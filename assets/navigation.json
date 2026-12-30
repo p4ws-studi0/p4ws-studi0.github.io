@@ -1476,7 +1476,7 @@
     },
     {
       "id": "quick-access-printables-tip-log",
-      "href": "https://drive.google.com/file/d/1tBLISItSQI66tcwi4__pVb96XYdK48u6/view?usp=sharing",
+      "href": "/resource?key=printables-tip-log",
       "title": "Tip Log",
       "kind": "resource",
       "iconKey": "print",
@@ -1494,7 +1494,7 @@
     },
     {
       "id": "quick-access-printables-laundry-log",
-      "href": "https://drive.google.com/file/d/1ip-FBeIqNSfJ1m2qYux53hsD9Bk9PO7Y/view?usp=sharing",
+      "href": "/resource?key=printables-laundry-log",
       "title": "Laundry Log",
       "kind": "resource",
       "iconKey": "print",
@@ -1511,7 +1511,7 @@
     },
     {
       "id": "quick-access-printables-tour-questionarre",
-      "href": "https://drive.google.com/file/d/1CUBf3EFsz-Ktj7iZMOV3_Hw7JV-r9Xyp/view?usp=sharing",
+      "href": "/resource?key=printables-tour-questionarre",
       "title": "Tour Questionarre",
       "kind": "resource",
       "iconKey": "print",
@@ -1528,7 +1528,7 @@
     },
     {
       "id": "quick-access-printables-special-instructions-sheet",
-      "href": "https://drive.google.com/file/d/15RDnjZpk3rtYkSodfJ03bs7rTe5e6hgQ/view?usp=sharing",
+      "href": "/resource?key=printables-special-instructions-sheet",
       "title": "Special Instructions Sheet",
       "kind": "resource",
       "iconKey": "print",
@@ -1545,7 +1545,7 @@
     },
     {
       "id": "quick-access-printables-daily-grooming-checklist",
-      "href": "https://drive.google.com/file/d/1Jyp4bV11QlQzxvfcNEUQuLbBSgy2EWO2/view?usp=sharing",
+      "href": "/resource?key=printables-daily-grooming-checklist",
       "title": "Daily Grooming Checklist",
       "kind": "resource",
       "iconKey": "print",
@@ -1562,7 +1562,7 @@
     },
     {
       "id": "quick-access-printables-first-day-sheet",
-      "href": "https://drive.google.com/file/d/1pr2JltnxBUMcHz4896G2ru8bccbaQBzT/view?usp=sharing",
+      "href": "/resource?key=printables-first-day-sheet",
       "title": "First Day Sheet",
       "kind": "resource",
       "iconKey": "print",
@@ -1580,7 +1580,7 @@
     },
     {
       "id": "quick-access-printables-dog-suite-list",
-      "href": "https://drive.google.com/file/d/11yNq_dr0Z4AfemVuUIaIqoXGrzN1OpNX/view?usp=sharing",
+      "href": "/resource?key=printables-dog-suite-list",
       "title": "Dog Suite List",
       "kind": "resource",
       "iconKey": "print",
@@ -1597,7 +1597,7 @@
     },
     {
       "id": "quick-access-printables-grooming-notes-for-customer",
-      "href": "https://drive.google.com/file/d/1zbASc8d5NJ5gj3_eFa957QOi1GT3oucc/view?usp=sharing",
+      "href": "/resource?key=printables-grooming-notes-for-customer",
       "title": "Grooming Notes for Customer",
       "kind": "resource",
       "iconKey": "print",
@@ -1614,7 +1614,7 @@
     },
     {
       "id": "quick-access-printables-confirmation-call-checklist",
-      "href": "https://drive.google.com/file/d/1602YWCwIQrVCpynxISkp2R6NUpO2rjw_/view?usp=sharing",
+      "href": "/resource?key=printables-confirmation-call-checklist",
       "title": "Confirmation Call Checklist",
       "kind": "resource",
       "iconKey": "print",
@@ -1631,7 +1631,7 @@
     },
     {
       "id": "quick-access-printables-sop-document",
-      "href": "https://docs.google.com/document/d/1JRANZc4CzA8ErFQcFh5rccNxpxRUmjpyePS4XNft56A/edit",
+      "href": "/resource?key=printables-sop-document",
       "title": "SOP Document",
       "kind": "resource",
       "iconKey": "print",
@@ -1648,7 +1648,7 @@
     },
     {
       "id": "quick-access-printables-incident-policy",
-      "href": "https://docs.google.com/document/d/1WFEXrs88nvsbr07KGiRI0s1bLho7vuJqL0Y5yrbPvJE/edit?usp=sharing",
+      "href": "/resource?key=printables-incident-policy",
       "title": "Incident Policy",
       "kind": "resource",
       "iconKey": "print",
@@ -1665,7 +1665,7 @@
     },
     {
       "id": "quick-access-printables-employment-application-form",
-      "href": "https://drive.google.com/file/d/1ppXMocTA0BSM80ySX8mKtPdqMX_pXX8y/view?usp=sharing",
+      "href": "/resource?key=printables-employment-application-form",
       "title": "Employment Application Form",
       "kind": "resource",
       "iconKey": "print",
@@ -1683,7 +1683,7 @@
     },
     {
       "id": "quick-access-printables-room-screws-tracking-sheet",
-      "href": "https://drive.google.com/file/d/1Z9OEsOYVQTpXXeYG7aSBcJQpa3z1d1A4/view?usp=sharing",
+      "href": "/resource?key=printables-room-screws-tracking-sheet",
       "title": "Room Screws Tracking Sheet",
       "kind": "resource",
       "iconKey": "print",
@@ -1700,7 +1700,7 @@
     },
     {
       "id": "quick-access-printables-employee-handbook",
-      "href": "https://drive.google.com/file/d/1j-3kRjbqECDxYzpxhTR-90JqHMajQR7D/view?usp=sharing",
+      "href": "/resource?key=printables-employee-handbook",
       "title": "Employee Handbook",
       "kind": "resource",
       "iconKey": "print",
@@ -1717,7 +1717,7 @@
     },
     {
       "id": "quick-access-printables-custom-playtime-focus-log",
-      "href": "https://drive.google.com/file/d/1L85DT01e9LrNUibj9VXaZ8JF4mewCxaq/view?usp=sharing",
+      "href": "/resource?key=printables-custom-playtime-focus-log",
       "title": "Custom Playtime (Focus) Log",
       "kind": "resource",
       "iconKey": "print",
@@ -1737,7 +1737,7 @@
     },
     {
       "id": "quick-access-printables-front-desk-daily-task-list",
-      "href": "https://drive.google.com/file/d/1Wz4nSG-z1i8Dtj_FZERovrEF3vJtgki3/view?usp=sharing",
+      "href": "/resource?key=printables-front-desk-daily-task-list",
       "title": "Front Desk Daily Task List",
       "kind": "resource",
       "iconKey": "print",
@@ -1754,7 +1754,7 @@
     },
     {
       "id": "quick-access-price-sheets-dog-boarding",
-      "href": "https://drive.google.com/file/d/1cG5NAn6Iv7dsg32zrleyg7U9h6-5RgaB/view?usp=sharing",
+      "href": "/resource?key=price-sheets-dog-boarding",
       "title": "Dog Boarding",
       "kind": "resource",
       "iconKey": "tag",
@@ -1771,7 +1771,7 @@
     },
     {
       "id": "quick-access-price-sheets-doggie-daycare",
-      "href": "https://drive.google.com/file/d/1hb4-gVXSY5tIsZoLcDotMW7L63PJW_vB/view?usp=sharing",
+      "href": "/resource?key=price-sheets-doggie-daycare",
       "title": "Doggie Daycare",
       "kind": "resource",
       "iconKey": "tag",
@@ -1788,7 +1788,7 @@
     },
     {
       "id": "quick-access-price-sheets-dog-activities",
-      "href": "https://drive.google.com/file/d/1bq-HBBHsXpC2W9-nDvlIt8t8P4NJGYOt/view?usp=sharing",
+      "href": "/resource?key=price-sheets-dog-activities",
       "title": "Dog Activities",
       "kind": "resource",
       "iconKey": "tag",
@@ -1805,7 +1805,7 @@
     },
     {
       "id": "quick-access-price-sheets-cat-boarding",
-      "href": "https://drive.google.com/file/d/1dyYd6AOP9LR145cmDIyrB0mJIHgqtJpU/view?usp=sharing",
+      "href": "/resource?key=price-sheets-cat-boarding",
       "title": "Cat Boarding",
       "kind": "resource",
       "iconKey": "tag",
@@ -1822,7 +1822,7 @@
     },
     {
       "id": "quick-access-price-sheets-puppy",
-      "href": "https://drive.google.com/file/d/1F7cf9fii9WgLfJ9KqoNdFzblJAdytPP9/view?usp=sharing",
+      "href": "/resource?key=price-sheets-puppy",
       "title": "Puppy",
       "kind": "resource",
       "iconKey": "tag",
@@ -1839,7 +1839,7 @@
     },
     {
       "id": "quick-access-info-sheets-fecal-parasite-guide",
-      "href": "https://drive.google.com/file/d/1ZKL_YUcSqKzXYVnySPrFrYviVtVL8xpY/view?usp=sharing",
+      "href": "/resource?key=info-sheets-fecal-parasite-guide",
       "title": "Fecal Parasite Guide",
       "kind": "resource",
       "iconKey": "book",
@@ -1857,7 +1857,7 @@
     },
     {
       "id": "quick-access-info-sheets-opg-fecal-processing-guide",
-      "href": "https://drive.google.com/file/d/1DAuAU67wSLoFOBymbfDqjyTVMvjPrfHE/view?usp=sharing",
+      "href": "/resource?key=info-sheets-opg-fecal-processing-guide",
       "title": "OPG Fecal Processing Guide",
       "kind": "resource",
       "iconKey": "book",
@@ -1875,7 +1875,7 @@
     },
     {
       "id": "quick-access-info-sheets-dog-space-requirements",
-      "href": "https://drive.google.com/file/d/15FqaC_bL0THnrLrFkS_mCSwPlgGyVo8C/view?pli=1",
+      "href": "/resource?key=info-sheets-dog-space-requirements",
       "title": "Dog Space Requirements",
       "kind": "resource",
       "iconKey": "book",
@@ -1893,7 +1893,7 @@
     },
     {
       "id": "quick-access-info-sheets-2027-peak-calendar",
-      "href": "https://drive.google.com/file/d/13ip0-osgZkXXvEECdElvpjKjHt90WReE/view?usp=sharing",
+      "href": "/resource?key=info-sheets-2027-peak-calendar",
       "title": "2027 Peak Calendar",
       "kind": "resource",
       "iconKey": "book",
@@ -1910,7 +1910,7 @@
     },
     {
       "id": "quick-access-info-sheets-career-advancement-chart",
-      "href": "https://docs.google.com/spreadsheets/d/1_Y2wKwY1z2cbr2CVOmFpKPcpBvAszQyCpQNRy3CUTAo/edit?gid=1607750651#gid=1607750651",
+      "href": "/resource?key=info-sheets-career-advancement-chart",
       "title": "Career Advancement Chart",
       "kind": "resource",
       "iconKey": "book",

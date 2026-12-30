@@ -69,14 +69,10 @@ QUICK_ACCESS_ALIASES = {
 }
 
 def is_quick_access_resource(href: str) -> bool:
-    url = urlsplit(href)
-    if url.scheme != 'https' or url.username or url.password:
-        return False
-    if url.netloc == 'drive.google.com':
-        return bool(re.fullmatch(r'/file/d/[A-Za-z0-9_-]+/view/?', url.path))
-    if url.netloc == 'docs.google.com':
-        return bool(re.fullmatch(r'/(?:document|spreadsheets)/d/[A-Za-z0-9_-]+/edit/?', url.path))
-    return False
+    # The public manifest must contain only HQ routes, never Drive IDs.
+    if urlsplit(href).netloc:
+        raise ValueError('Store external Quick Access links in hq_resource_links')
+    return bool(re.fullmatch(r'/resource\?key=[a-z0-9]+(?:-[a-z0-9]+)*', href))
 
 def clean_page_href(href: str) -> str:
     """Use GitHub Pages' native HTML aliases, retaining directory slashes."""

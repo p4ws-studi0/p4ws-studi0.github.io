@@ -489,12 +489,11 @@
   window.addEventListener('pagehide',clearPrivateSearch);
   window.addEventListener('pageshow',event=>{if(event.persisted)refreshPrivateSearch();});
 
-  fetch('/assets/navigation.json?v=20261020a',{cache:'no-store'}).then(response=>{if(!response.ok)throw new Error('Navigation unavailable');return response.json();}).then(data=>{
+  fetch('/assets/navigation.json?v=20261230a',{cache:'no-store'}).then(response=>{if(!response.ok)throw new Error('Navigation unavailable');return response.json();}).then(data=>{
     apps=data.apps.filter(app=>{
       if(typeof app.href!=='string')return false;
-      if(app.href.startsWith('/')&&!app.href.startsWith('//'))return normalizePath(app.href)!=='/digital-whiteboard';
-      if(app.quickAccess&&app.kind==='resource'){try{const url=new URL(app.href);return url.protocol==='https:'&&['drive.google.com','docs.google.com'].includes(url.hostname)&&!url.username&&!url.password;}catch{}}
-      return false;
+      if(app.kind==='resource')return app.quickAccess&&/^\/resource\?key=[a-z0-9]+(?:-[a-z0-9]+)*$/.test(app.href);
+      return app.href.startsWith('/')&&!app.href.startsWith('//')&&normalizePath(app.href)!=='/digital-whiteboard';
     });
     // Public navigation contains destination metadata only. Private prose is
     // fetched with the existing staff session and held in memory for this page.

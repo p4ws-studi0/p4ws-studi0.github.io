@@ -812,7 +812,8 @@ document.addEventListener('click', e => {
 })
 
 // Shared security code reuses this exact Supabase client and loads before navigation.
-const HQ_ASSET_VERSION = '20261026a'
+const HQ_ASSET_VERSION = '20261230a'
+const HQ_RESOURCE_PAGE = sidebarPath(window.location.href) === '/resource'
 let hqSecurityAssets = null
 
 function loadHqSharedScript(path, globalName) {
@@ -837,9 +838,9 @@ function loadHqSharedStyle(path) {
 function loadHqSecurityAssets() {
   if (hqSecurityAssets) return hqSecurityAssets
   loadHqSharedStyle('/assets/hq-access.css')
-  loadHqSharedStyle('/assets/knowledge-base.css')
+  if (!HQ_RESOURCE_PAGE) loadHqSharedStyle('/assets/knowledge-base.css')
   hqSecurityAssets = loadHqSharedScript('/assets/hq-access.js', 'PawsHqAccess')
-    .then(() => loadHqSharedScript('/assets/knowledge-base.js', 'PawsKnowledgeBase'))
+    .then(() => HQ_RESOURCE_PAGE ? null : loadHqSharedScript('/assets/knowledge-base.js', 'PawsKnowledgeBase'))
     .catch(error => { hqSecurityAssets = null; throw error })
   return hqSecurityAssets
 }
@@ -865,7 +866,7 @@ async function ensureHqAccessController() {
     hqAccessNotice = window.PawsHqAccess.createNotice({controller: hqAccessController})
     hqAccessController.start()
   }
-  prepareHqNavigation()
+  if (!HQ_RESOURCE_PAGE) prepareHqNavigation()
   return hqAccessController
 }
 
@@ -891,12 +892,15 @@ window.addEventListener('paws-knowledge-access-denied', () => {
   if (hqAccessController) void hqAccessController.check()
 })
 
-const hqFooterScript = document.createElement('script')
-hqFooterScript.src = `/assets/paws-footer.js?v=${HQ_ASSET_VERSION}`
-document.body.append(hqFooterScript)
+// Document tabs only need the shared session and staff gate.
+if (!HQ_RESOURCE_PAGE) {
+  const hqFooterScript = document.createElement('script')
+  hqFooterScript.src = `/assets/paws-footer.js?v=${HQ_ASSET_VERSION}`
+  document.body.append(hqFooterScript)
+}
 
 // Shared taskbar navigation, after existing auth and page initialization.
-if (sidebarPath(window.location.href) !== '/login') {
+if (!HQ_RESOURCE_PAGE && sidebarPath(window.location.href) !== '/login') {
   loadHqSharedStyle('/assets/paws-navigation.css')
   const loadNavigation = async () => {
     const transitionScript = document.createElement('script')

@@ -48,8 +48,8 @@ function harness(options = {}) {
     calls.push({invoke: name, request});
     return options.invoke ? options.invoke(state, name, request) : {data: {success: false, error: {code: state.active === false ? 'SLACK_DEACTIVATED' : 'WORKSPACE_ACCESS_DENIED'}}, error: null};
   }}, from(table) { return {select(fields) { calls.push({table, fields}); return this; }, eq(key, value) { this.userId = value; return this; }, async maybeSingle() { if (options.staffPending) return options.staffPending; return {data: state.staffMissing ? null : {user_id: this.userId, active: state.active}, error: state.staffError}; }}; }};
-  const sandbox = Object.assign(target(), {document, URL, Promise, Date, console: {log() {}, warn() {}},
-    location: {href: 'https://hq.pawspet.com/tours', origin: 'https://hq.pawspet.com', replace(value) { redirects.push(value); }, reload() { authMutations.push('reload'); }},
+  const sandbox = Object.assign(target(), {document, URL, URLSearchParams, Promise, Date, console: {log() {}, warn() {}},
+    location: {href: 'https://hq.pawspet.com' + (options.path || '/tours'), search: options.search || '', origin: 'https://hq.pawspet.com', replace(value) { redirects.push(value); }, reload() { authMutations.push('reload'); }},
     localStorage: {getItem() { return null; }, setItem(...args) { storageMutations.push(args); }, removeItem() { storageMutations.push('removeItem'); }, clear() { storageMutations.push('clear'); }},
     supabase: {createClient(...args) { calls.push({createClient: args}); return client; }},
     MutationObserver: class { observe() {} disconnect() {} }, CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; }},
@@ -62,7 +62,7 @@ function harness(options = {}) {
   sandbox.dispatchEvent = event => { events.push(event); dispatch(event); };
   context = vm.createContext(sandbox);
   vm.runInContext(shared + '\nglobalThis.sharedAccessTest = {enforceAuthGate, ensureHqAccessController, ensureHqWorkspaceAccess, loadSearchIndex, searchKB, getController: () => hqAccessController, getSearchState: () => ({ready: SEARCH_READY, rows: SEARCH_INDEX}), receiveHqAccess};', context);
-  return {context, state, scripts, styles, calls, elements, body, html, events, timers, redirects, authMutations, storageMutations, authCallbacks,
+  return {context, client, state, scripts, styles, calls, elements, body, html, events, timers, redirects, authMutations, storageMutations, authCallbacks,
     api: context.sharedAccessTest, async start() { document.dispatchEvent({type: 'DOMContentLoaded'}); sandbox.dispatchEvent({type: 'load'}); await flush(); },
     async runTimers() { const pending = [...timers.values()]; timers.clear(); for (const fn of pending) fn(); await flush(); },
   };
@@ -76,7 +76,8 @@ test('shared auth keeps the same persistent client and loads security dependenci
   const asset = name => h.scripts.findIndex(src => src.includes(name));
   assert.ok(asset('hq-access.js') < asset('knowledge-base.js'));
   assert.ok(asset('knowledge-base.js') < asset('paws-navigation.js'));
-  assert.ok(h.scripts.every(src => src.includes('v=20261025b')));
+  const version = shared.match(/const HQ_ASSET_VERSION = '([^']+)'/)[1];
+  assert.ok(h.scripts.every(src => src.endsWith(`?v=${version}`)));
   assert.equal(h.body.dataset.auth, 'ok');
   assert.equal(h.body.style.opacity, '1');
   assert.deepEqual(h.authMutations, []);
@@ -208,4 +209,73 @@ test('an explicitly removed membership clears private caches even when Slack ver
   assert.equal(h.api.searchKB('private').length,0);
   assert.ok(h.events.some(event=>event.type==='paws-access-revoked'));
   assert.deepEqual(h.authMutations,[]);
+});
+
+function documentTab(result, search = '?key=printables-example') {
+  const h = harness({path: '/resource', search});
+  const original = h.client.from;
+  h.lookups = [];
+  h.client.from = table => {
+    if (table !== 'hq_resource_links') return original(table);
+    return {
+      select(fields) { assert.equal(fields, 'url'); return this; },
+      eq(field, value) { h.lookups.push([field, value]); return this; },
+      maybeSingle() { return result; },
+    };
+  };
+  h.elements.message = node('p');
+  h.elements.actions = node('div');
+  h.elements.actions.hidden = true;
+  vm.runInContext(fs.readFileSync(require.resolve('../assets/resource.js'), 'utf8'), h.context);
+  return h;
+}
+
+test('an HQ document tab resolves just one approved resource, preserving Google query strings and sheet tabs', async () => {
+  for (const url of ['https://drive.google.com/file/d/test/view?usp=sharing', 'https://drive.google.com/file/d/test/view?pli=1',
+    'https://docs.google.com/document/d/test/edit', 'https://docs.google.com/spreadsheets/d/test/edit?gid=42#gid=42']) {
+    const h = documentTab({data: {url}});
+    await h.start();
+    assert.deepEqual(h.lookups, [['resource_key', 'printables-example']]);
+    assert.deepEqual(h.redirects, [url]);
+    assert.deepEqual(h.storageMutations, []);
+    assert.ok(!h.scripts.some(src => src.includes('paws-navigation') || src.includes('knowledge-base')));
+  }
+});
+
+test('no document lookup before sign-in or for unapproved or inactive accounts', async () => {
+  for (const state of [{session: null}, {active: false}, {staffMissing: true}, {staffError: {message: 'offline'}}]) {
+    const h = documentTab({data: {url: 'https://drive.google.com/file/d/test/view'}});
+    Object.assign(h.state, state);
+    await h.start();
+    assert.deepEqual(h.lookups, []);
+    assert.deepEqual(h.redirects, state.session === null ? ['/login'] : []);
+    assert.deepEqual(h.authMutations, []);
+  }
+});
+
+test('a document lookup cannot redirect after an account switch, revocation, or leaving the page', async () => {
+  for (const reason of ['switch', 'paws-access-revoked', 'pagehide']) {
+    const pending = deferred(), h = documentTab(pending.promise);
+    await h.start();
+    assert.equal(h.lookups.length, 1);
+    if (reason === 'switch') h.state.session = session('different');
+    else h.context.dispatchEvent({type: reason});
+    pending.resolve({data: {url: 'https://drive.google.com/file/d/test/view'}});
+    await flush();
+    assert.deepEqual(h.redirects, []);
+  }
+});
+
+test('document lookup failures and unsafe destinations never fall back to a public URL', async () => {
+  for (const result of [{data: null}, {error: {message: 'unavailable'}}, {data: {url: 'javascript:alert(1)'}},
+    {data: {url: 'https://drive.google.com@invalid.example/file/d/test/view'}}, {data: {url: 'https://drive.google.com/redirect?dest=external'}}]) {
+    const h = documentTab(result);
+    await h.start();
+    assert.deepEqual(h.redirects, []);
+    assert.equal(h.elements.actions.hidden, false);
+  }
+  const invalid = documentTab({}, '?key=https://invalid.example/');
+  await invalid.start();
+  assert.deepEqual(invalid.lookups, []);
+  assert.deepEqual(invalid.redirects, []);
 });

@@ -138,3 +138,25 @@ test('retired category generator fails safely without replacing public pages or 
     assert.equal(help.status, 0); assert.match(help.stdout, /private content belongs in Supabase/);
   } finally {fs.rmSync(temporary, {recursive: true, force: true});}
 });
+
+test('Quick Access, search, and Tours publish only HQ document keys and agree on price sheets', () => {
+  const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+  for (const file of ['index.html','tours.html','assets/navigation.json','search/index.json','resource.html']) {
+    assert.ok(!/(?:drive|docs)\.google\.com\//i.test(read(file)), file);
+  }
+  const resources = JSON.parse(read('assets/navigation.json')).apps.filter(a => a.kind === 'resource');
+  assert.ok(resources.some(a => a.title === 'Employee Handbook'));
+  assert.ok(resources.every(a => /^\/resource\?key=[a-z0-9]+(?:-[a-z0-9]+)*$/.test(a.href)));
+  const routes = file => [...read(file).matchAll(/href="(\/resource\?key=[^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(routes('index.html'), resources.map(a => a.href));
+  assert.deepEqual(routes('tours.html'), resources.filter(a => a.section === 'Price Sheets').map(a => a.href));
+});
+
+test('search ignores stale direct Google resources and retains protected results', async () => {
+  const manifest = metadata();
+  const resource = {kind: 'resource', quickAccess: true, section: 'Printables', title: 'Example'};
+  manifest.apps.push({...resource, href: 'https://drive.google.com/file/d/test/view'},
+    {...resource, href: '/resource?key=test'}, {...resource, href: '/resource?key=test&next=https://example.org'});
+  const h = await harness(manifest);
+  assert.deepEqual(Array.from(h.snapshot().apps).filter(a => a.kind === 'resource').map(a => a.href), ['/resource?key=test']);
+});
