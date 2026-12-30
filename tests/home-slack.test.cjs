@@ -72,7 +72,7 @@ function harness({message=fixture(),handler,session={user:{id:'staff-1'},access_
     return respond(body);
   };
   const document={hidden:false,getElementById:node,createElement(tag){const created=node('dynamic-'+(++dynamicId));created.tagName=tag.toUpperCase();return created;},addEventListener(name,fn){listeners['document:'+name]=fn;}};
-  const window={addEventListener(name,fn){listeners['window:'+name]=fn;}};
+  const window={location:{origin:'https://hq.pawspet.com'},addEventListener(name,fn){listeners['window:'+name]=fn;}};
   class TestURL extends URL {static createObjectURL(blob){const url='blob:test-'+created.length;created.push(url);createdBlobs.push(blob);return url;}static revokeObjectURL(url){revoked.push(url);}}
   class TestDate extends Date {constructor(...args){super(...(args.length?args:[api.now]));}static now(){return api.now;}}
   let timerId=0;
@@ -98,6 +98,12 @@ test('renders latest message, author, safe Slack link, and bounded automatic pol
   h.api.now+=60000;h.document.hidden=true;await h.app.refresh({automatic:true});assert.equal(h.api.calls.length,1);
   h.document.hidden=false;h.get('homeSlackImageDialog').open=true;await h.app.refresh({automatic:true});assert.equal(h.api.calls.length,1);
   h.get('homeSlackImageDialog').open=false;await h.app.refresh({automatic:true});assert.equal(h.api.calls.length,2);
+});
+test('HQ document links in Slack use the current tab while external links open separately',async()=>{
+  const h=harness();await h.settle();
+  const format = host => h.app.formatText('<https://' + host + '/resource?key=printables-example|Form>');
+  assert.doesNotMatch(format('hq.pawspet.com'), /target=/);
+  assert.match(format('example.com'), /target="_blank" rel="noopener noreferrer"/);
 });
 test('escapes message markup and rejects unsafe/external Slack permalinks',async()=>{
   const h=harness({message:fixture({text:'<script>alert(1)</script> &lt;img src=x onerror=alert(1)&gt; <https://example.com/?a=1&b=2|read> `&lt;unsafe&gt;` _note_ ~old~ <!channel>',author:{name:'<img onerror=1>'},permalink:'https://slack.com.evil.example/message',files:[{title:'unsafe',permalink:'javascript:alert(1)'}]})});await h.settle();

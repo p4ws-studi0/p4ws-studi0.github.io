@@ -265,7 +265,10 @@ async function enforceAuthGate() {
   }
 }
 
-window.addEventListener('load', enforceAuthGate)
+// A document tab can start checking access as soon as its listeners are ready.
+const HQ_RESOURCE_PAGE = sidebarPath(window.location.href) === '/resource'
+if (HQ_RESOURCE_PAGE) document.addEventListener('DOMContentLoaded', enforceAuthGate)
+else window.addEventListener('load', enforceAuthGate)
 
 
 
@@ -812,8 +815,7 @@ document.addEventListener('click', e => {
 })
 
 // Shared security code reuses this exact Supabase client and loads before navigation.
-const HQ_ASSET_VERSION = '20261230a'
-const HQ_RESOURCE_PAGE = sidebarPath(window.location.href) === '/resource'
+const HQ_ASSET_VERSION = '20261230c'
 let hqSecurityAssets = null
 
 function loadHqSharedScript(path, globalName) {

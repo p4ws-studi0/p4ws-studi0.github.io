@@ -3,17 +3,19 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const vendor = '/assets/vendor/pdfjs-6.5.438/';
-  let library;
+  let prepared;
   function preparePdf() {
-    // Prepare the renderer in parallel with access checks, without sending any file.
-    if (!library) library = import(vendor + 'pdf.min.js').then(pdf => {
-      pdf.GlobalWorkerOptions.workerSrc = vendor + 'pdf.worker.min.js';
-      return pdf;
+    // Start the public PDF code and its worker while access is checked. No document data yet.
+    if (!prepared) prepared = import(vendor + 'pdf.min.js').then(async api => {
+      api.GlobalWorkerOptions.workerSrc = vendor + 'pdf.worker.min.js';
+      const worker = new api.PDFWorker();
+      await worker.promise;
+      return {api, worker};
     }).catch(() => null);
-    return library;
+    return prepared;
   }
 
-  function open({url, file, title}) {
+  function open({url, file, title, onReady}) {
     const isPdf = file.type === 'application/pdf';
     const container = $('content');
     const stack = document.createElement('div');
@@ -22,7 +24,7 @@
     const {signal} = session;
     const on = (target, type, handler, opts) => target.addEventListener(type, handler, {...opts, signal});
     const sheets = [], near = new Set();
-    let task, pdf, frame, current = 0, zoom = 1, width = 0, raf = 0, timer = 0;
+    let worker, task, pdf, frame, current = 0, zoom = 1, width = 0, raf = 0, timer = 0;
     let pinch, ignoreTap = 0, failed = false;
     const viewport = new ResizeObserver(() => resize(zoom));
     const visible = new IntersectionObserver(entries => {
@@ -36,6 +38,11 @@
       }
       drawVisible();
     }, {root:container, rootMargin:'320px 0px'});
+
+    function reveal() {
+      onReady?.();
+      onReady = null;
+    }
 
     function release(item) {
       item.render?.cancel();
@@ -59,7 +66,9 @@
       frame?.remove();
       for (const item of near) release(item);
       near.clear();
-      task?.destroy().catch(() => {});
+      // PDF.js only disposes workers it created itself.
+      if (task) task.destroy().catch(() => {}).finally(() => worker.destroy());
+      else worker?.destroy();
       container.replaceChildren();
       $('feedback').hidden = true;
     }
@@ -71,6 +80,7 @@
       $('feedback').textContent = 'Preview unavailable. Download the original to open it.';
       $('feedback').hidden = false;
       container.hidden = true;
+      reveal();
     }
 
     function addSheet(ratio) {
@@ -113,6 +123,7 @@
         await render.promise;
         if (!pending() || item.render !== render) return;
         item.node.replaceChildren(canvas);
+        if (item === sheets[0]) reveal();
         item.drawn = target;
         item.pending = null;
         item.render = null;
@@ -230,16 +241,20 @@
       syncPage();
       viewport.observe(container);
       if (isPdf) for (const {node} of sheets) visible.observe(node);
-      else sampleImage();
-      $('feedback').hidden = true;
+      else {
+        sampleImage();
+        reveal();
+      }
     }
 
     async function init() {
       if (isPdf) {
-        const [api, buffer] = await Promise.all([preparePdf(), file.arrayBuffer()]);
+        const [renderer, buffer] = await Promise.all([preparePdf(), file.arrayBuffer()]);
         if (signal.aborted) return;
-        if (!api) return unavailable();
-        task = api.getDocument({data:buffer, standardFontDataUrl:vendor+'standard_fonts/',
+        prepared = null;
+        if (!renderer) return unavailable();
+        worker = renderer.worker;
+        task = renderer.api.getDocument({worker, data:buffer, standardFontDataUrl:vendor+'standard_fonts/',
           wasmUrl:vendor+'wasm/', iccUrl:vendor+'iccs/', isEvalSupported:false});
         task.onPassword = unavailable;
         pdf = await task.promise;
@@ -265,8 +280,7 @@
     $('pages').hidden = $('controls').hidden = true;
     $('print').disabled = true;
     container.hidden = false;
-    $('feedback').textContent = 'Opening document…';
-    $('feedback').hidden = false;
+    $('feedback').hidden = true;
     on($('previous'),'click',()=>go(current-1));
     on($('next'),'click',()=>go(current+1));
     on($('page'),'focus',e=>e.target.select());
@@ -286,7 +300,7 @@
     on($('print'),'click',print);
     on(container,'scroll',()=>{ if (!raf) raf = requestAnimationFrame(syncPage); },{passive:true});
     on(document,'keydown',e=>{
-      if (!sheets.length || failed || e.defaultPrevented || e.target.matches('input,dialog *')) return;
+      if (onReady || !sheets.length || failed || e.defaultPrevented || e.target.matches('input,dialog *')) return;
       if (e.ctrlKey || e.metaKey) {
         if (e.key === 'p') { e.preventDefault(); print(); }
         return;

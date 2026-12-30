@@ -231,12 +231,13 @@ function documentTab(result, search = '?key=printables-example') {
   };
   h.context.PawsReader = {
     preparePdf() { h.preparedPdf = true; },
-    open({url, file, title}) {
+    open({url, file, title, onReady}) {
+      h.reveal = onReady;
       h.preview = {url, file, title};
       return () => { h.preview = null; };
     }
   };
-  for (const id of ['loading','viewer','download','name','content']) h.elements[id] = node('div');
+  for (const id of ['loading','viewer','download','name','content','workingOrb']) h.elements[id] = node('div');
   h.elements.download.removeAttribute = name => { delete h.elements.download[name]; };
   h.elements.message = node('p');
   h.elements.actions = node('div');
@@ -256,6 +257,25 @@ test('only the career chart continues to open its original sheet', async () => {
   assert.deepEqual(invalid.redirects, []);
 });
 
+test('the secure viewer starts before window load and ignores a stale first page after revocation', async () => {
+  const h = documentTab({data:new Blob(['example'])});
+  h.context.document.dispatchEvent({type:'DOMContentLoaded'});
+  await flush();
+  assert.equal(h.lookups.length,1);
+  assert.equal(h.elements.loading.hidden,false);
+  assert.equal(h.elements.message.textContent,'Loading secure viewer');
+  assert.equal(h.elements.workingOrb.hidden,false);
+  assert.equal(h.elements.viewer.inert,true);
+  h.context.dispatchEvent({type:'load'});
+  await flush();
+  assert.equal(h.lookups.length,1);
+  h.context.dispatchEvent({type:'paws-access-revoked'});
+  h.reveal();
+  assert.equal(h.elements.loading.hidden,false);
+  assert.equal(h.elements.viewer.hidden,true);
+  assert.equal(h.elements.viewer.inert,true);
+});
+
 test('private documents use tab-local previews that clear on revocation', async () => {
   for (const [key, ext] of [['printables-employee-handbook','pdf'],['printables-special-instructions-sheet','jpg'],
     ['printables-grooming-notes-for-customer','png'],['price-sheets-puppy','png'],['info-sheets-2027-peak-calendar','png']]) {
@@ -263,6 +283,10 @@ test('private documents use tab-local previews that clear on revocation', async 
     await h.start();
     assert.deepEqual(h.lookups, [['hq-document',key + '.' + ext]]);
     assert.deepEqual(h.redirects, []);
+    assert.equal(h.elements.loading.hidden,false);
+    h.reveal();
+    assert.equal(h.elements.loading.hidden,true);
+    assert.equal(h.elements.viewer.inert,false);
     assert.equal(h.elements.viewer.hidden,false);
     const link = h.elements.download.href;
     assert.match(link,/^blob:/);
@@ -310,6 +334,8 @@ test('document lookup failures and unsafe destinations never fall back to a publ
     await h.start();
     assert.deepEqual(h.redirects, []);
     assert.equal(h.elements.actions.hidden, false);
+    assert.equal(h.elements.workingOrb.hidden, true);
+    assert.match(h.elements.message.textContent,/could not be opened/);
   }
   const invalid = documentTab({}, '?key=https://invalid.example/');
   await invalid.start();

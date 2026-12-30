@@ -100,7 +100,6 @@
   function symbol(app) { return coloredSymbol(...appStyle(app)); }
   function appLink(app, mode = 'directory') {
     const link=make('a',mode==='directory'?'desktop-page-link':'desktop-app-row'); link.href=app.href;tileTone(link,appStyle(app)[1]);
-    if(app.kind==='resource'){link.target='_blank';link.rel='noopener noreferrer';}
     if(app.kind==='action'&&currentPath==='/')link.addEventListener('click',event=>{if(event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();event.stopPropagation();setOpen(false);openQuickShortcut(new URL(app.href,location.href).hash);});
     const type=resultType(app);
     link.setAttribute('aria-label',mode==='directory'?app.title:`${app.title}, ${type.label}, ${[app.category,app.section].filter(Boolean).join(', ')}`); link.title=app.title;
@@ -398,7 +397,7 @@
     for(const key of ['runCards','printables','priceSheets','infoSheets']){
       const button=document.getElementById(`${key}Button`),menu=document.getElementById(`${key}Menu`);if(!button||!menu)continue;
       const label=button.textContent.trim(),style=quickStyles[label],oldFilter=menu.querySelector('input');
-      const choices=[...menu.querySelectorAll('a[href],button[data-start]')].map(el=>({title:el.textContent.trim(),href:el.getAttribute('href'),day:el.dataset.start}));
+      const choices=[...menu.querySelectorAll('a[href],button[data-start]')].map(el=>({title:el.textContent.trim(),href:el.getAttribute('href'),newTab:el.target==='_blank',day:el.dataset.start}));
       const placeholder=oldFilter?.getAttribute('placeholder');button.parentElement.className='desktop-quick-wrap';
       decorate(button,label,...style,true);button.removeAttribute('aria-haspopup');button.setAttribute('aria-controls',menu.id);button.setAttribute('aria-expanded','false');
       menu.className='desktop-quick-menu';menu.hidden=true;menu.replaceChildren();menu.setAttribute('role','region');menu.setAttribute('aria-label',label);overlays.append(menu);
@@ -409,7 +408,10 @@
       const options=make('div','desktop-quick-options');menu.append(options);
       for(const choice of choices){
         const option=make(choice.href?'a':'button','desktop-quick-option');
-        if(choice.href){option.href=choice.href;option.target='_blank';option.rel='noopener noreferrer';}
+        if(choice.href){
+          option.href=choice.href;
+          if(choice.newTab){option.target='_blank';option.rel='noopener noreferrer';}
+        }
         else{option.type='button';option.dataset.start=choice.day;option.id=`quick-access-run-cards-${choice.day}`;option.addEventListener('click',()=>{closeQuickMenu(true);if(typeof window.pawsGenerateRunCards==='function')window.pawsGenerateRunCards(choice.day);else showToast('Run Cards could not load. Please refresh and try again.');});}
         const symbol=make('span','desktop-quick-option-icon');symbol.innerHTML=icon(choice.href?'file':'calendar');symbol.setAttribute('aria-hidden','true');option.append(symbol,make('span','',choice.title));
         if(choice.href)option.addEventListener('click',()=>closeQuickMenu(true));

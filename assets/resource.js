@@ -15,10 +15,13 @@
     closeReader?.();
     closeReader = null;
     el('viewer').hidden = true;
+    el('viewer').inert = true;
     el('content').replaceChildren();
     el('download').removeAttribute('href');
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl = null;
+    el('message').textContent = 'Loading secure viewer';
+    el('workingOrb').hidden = false;
     el('loading').hidden = false;
     el('actions').hidden = true;
   }
@@ -26,7 +29,7 @@
   function unavailable() {
     clear();
     el('message').textContent = 'This document could not be opened. Check your connection and access.';
-    el('message').classList.remove('sr-only');
+    el('workingOrb').hidden = true;
     el('actions').hidden = false;
   }
 
@@ -46,8 +49,6 @@
     clear();
     if (!detail?.confirmed || detail.status !== 'allowed' || !detail.userId) return;
     const request = generation;
-    el('message').classList.add('sr-only');
-    el('message').textContent = 'Opening document…';
     try {
       const {data, error} = chart
         ? await supabaseClient.from('hq_resource_links').select('url').eq('resource_key', key).maybeSingle()
@@ -71,9 +72,13 @@
       objectUrl = URL.createObjectURL(file);
       el('download').href = objectUrl;
       el('download').download = title + '.' + ext;
-      el('loading').hidden = true;
+      // Lay out the pages behind the loader so the first sheet can render at its actual size.
       el('viewer').hidden = false;
-      closeReader = window.PawsReader.open({url:objectUrl, file, title});
+      closeReader = window.PawsReader.open({url:objectUrl, file, title, onReady() {
+        if (request !== generation) return;
+        el('loading').hidden = true;
+        el('viewer').inert = false;
+      }});
     } catch {
       if (request === generation) unavailable();
     }

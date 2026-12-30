@@ -150,6 +150,12 @@ test('Quick Access, search, and Tours publish only HQ document keys and agree on
   const routes = file => [...read(file).matchAll(/href="(\/resource\?key=[^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(routes('index.html'), resources.map(a => a.href));
   assert.deepEqual(routes('tours.html'), resources.filter(a => a.section === 'Price Sheets').map(a => a.href));
+  for (const page of ['index.html','tours.html']) {
+    const links = read(page).match(/<a\s[^>]*href="\/resource\?key=[^"]+"[^>]*>/g);
+    assert.equal(links.length, routes(page).length);
+    for (const link of links) assert.doesNotMatch(link, /target=/);
+    assert.match(read(page), /href="\/grooming-price-list"\s+target="_blank"/);
+  }
 });
 
 test('search ignores stale direct Google resources and retains protected results', async () => {
