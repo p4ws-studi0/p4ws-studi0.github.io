@@ -1,6 +1,6 @@
 * { box-sizing: border-box }
 :root {
-  --stage: #edf1f6; --ink: #192338; --gutter: 24px;
+  --stage: #edf1f6; --ink: #192338; --gutter: 24px; --reader-blue: #3468dc;
   font: 500 15px/1.4 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   color: var(--ink); background: var(--stage); -webkit-font-smoothing: antialiased;
 }
@@ -15,17 +15,29 @@ header, .loading-card {
   color-scheme: dark; color: #f4f6fb; background: #20242d; --rule: #373d48;
 }
 .loading-card {
-  display: grid; justify-items: center; gap: 14px; width: min(100%, 440px);
-  padding: 20px 24px 26px; border-radius: 16px;
-  box-shadow: 0 2px 5px #0e192d14, 0 12px 32px #0e192d24, inset 0 0 0 1px #ffffff0d;
+  --inset: 22px; --mark: 37px; --space: 10px;
+  width: min(100%, 428px); overflow: hidden; border-radius: 14px;
+  border: 1px solid #ffffff12; text-align: left;
+  box-shadow: 0 2px 4px #0e192d14, 0 12px 28px -6px #0e192d38;
 }
-.loading-heading { display: flex; align-items: center; gap: 10px; text-align: left }
+.loading-heading, .reader-status {
+  display: flex; align-items: center; gap: var(--space); padding: 14px var(--inset);
+}
+.loading-heading .home { gap: var(--space) }
+.loading-heading .home::after { background: #ffffff30 }
+.loading-heading img { width: var(--mark); height: var(--mark) }
 .loading-heading:has(#loadingName:empty) .home::after, #loadingName:empty { display: none }
-.reader-status { display: flex; align-items: center; gap: 9px; color: #d3dae6 }
-#workingOrb { width: 32px; height: 32px; flex: none }
-#workingOrb:not([hidden]) + #message { font-size: 19px }
-#message { margin: 0; max-width: 38ch; font-weight: 550; letter-spacing: -.015em }
-#actions a { margin: 0 12px; color: inherit; text-underline-offset: 3px }
+.reader-status {
+  border-top: 1px solid #ffffff14; color: #d7e1f3;
+  background: color-mix(in srgb, var(--reader-blue) 10%, transparent);
+}
+#workingOrb {
+  width: 32px; height: 32px; flex: none; margin-inline: calc((var(--mark) - 32px) / 2);
+  background: var(--reader-blue); border-radius: 50%;
+}
+#message { margin: 0; font-size: 16px; font-weight: 500; letter-spacing: -.015em }
+#actions { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 14px var(--inset) }
+#actions a { color: inherit; text-underline-offset: 3px }
 #viewer {
   --button-size: 34px; --dock-gap: max(16px,env(safe-area-inset-bottom));
   display: grid; height: 100vh; height: 100dvh; grid-template-rows: auto minmax(0, 1fr);
@@ -46,7 +58,7 @@ button, header a, .home {
 .home { min-width:44px; min-height:44px; font-size: 17px; font-weight: 720; letter-spacing: -.6px; gap: 10px }
 .home::after { content: ''; width: 1px; height: 22px; background: var(--rule); margin: 0 5px }
 #download { padding: 0 12px }
-#print { color: white; background: #3468dc; padding: 0 16px }
+#print { color: white; background: var(--reader-blue); padding: 0 16px }
 button:disabled { opacity: .36; cursor: default }
 :focus-visible { outline: 3px solid #7facff; outline-offset: -3px }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
@@ -131,11 +143,10 @@ nav input:focus { background: #344660; outline: 2px solid #96bdff; outline-offse
   #scale { width: 78px }
 }
 @media (max-width:460px) {
-  .loading-card { padding: 16px 16px 22px; gap: 12px }
-  .loading-heading { gap: 6px }
+  .loading-card { --inset: 15px; --mark: 34px; --space: 7px }
+  .loading-heading, .reader-status { padding-block: 11px }
   .loading-heading .home { font-size: 16px }
   #loadingName { font-size: 15px; line-height: 1.25 }
-  #workingOrb:not([hidden]) + #message { font-size: 17px }
 }
 @media (max-width:410px) {
   nav button { min-width: 36px }
