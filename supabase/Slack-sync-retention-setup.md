@@ -1,8 +1,12 @@
 # Internal Slack sync diagnostic retention
 
-This reduces internal diagnostic storage while preserving the existing Slack membership check every **five minutes**. It does not modify Auth users, sessions, refresh tokens, staff approvals, membership-verification decisions, business records, or the staff-facing History page. It does not change `cron.job`, extension-managed HTTP responses, or Cron's own execution logs.
+The diagnostic retention scripts reduce internal storage while preserving the existing Slack membership check every **five minutes**. They leave Auth users, sessions, refresh tokens, staff approvals, membership decisions, business records, staff-facing History, and scheduler logs untouched.
 
-## Installation and approval boundary
+## Separate scheduler log cleanup
+
+Run `slack-log-retention.sql` using the Slack sync job’s database and owner role. At eight minutes past each hour, `paws-hq-slack-log-retention` removes entries from `cron.job_run_details` for successful and failed runs that ended more than 168 hours ago. It covers only `paws-hq-slack-access-sync` and its own cleanup runs under the same owner and database. The first run includes existing logs. Active runs, other schedules, diagnostic summaries, and access audits are outside its scope.
+
+## Diagnostic retention installation and approval boundary
 
 1. Apply `slack-sync-retention-setup.sql` after the current Slack-sync and workspace-access migrations. It adds a compact summary trigger for **future completed runs** and installs an inactive retention helper. Existing completed payloads remain unchanged. The new private retention setting starts `enabled=false`; rerunning setup preserves its current setting.
 2. Run `slack-sync-retention-preview.sql`. This is read-only and shows aggregate counts, date coverage, existing payload/allocated bytes, referencing foreign keys, and the unchanged five-minute schedule. It prints no identity/result JSON, tokens, names, or accounts.
