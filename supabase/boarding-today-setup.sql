@@ -30,7 +30,8 @@ begin
     if c.ticket is distinct from p_ticket or c.issued < now()-interval '90 seconds' then return null; end if;
     update hq_boarding_private.counter set ticket=null, issued=null where singleton;
   end if;
-  if c.snapshot->>'day'=today and c.updated_at > now()-interval '5 minutes' then
+  if c.snapshot->>'day'=today and (c.updated_at >= date_trunc('minute',now())
+      or (p_ticket is null and c.updated_at > now()-interval '5 minutes')) then
     return jsonb_build_object('refresh',false,'snapshot',c.snapshot);
   end if;
   if c.started > now()-interval '2 minutes'
@@ -66,14 +67,24 @@ revoke all on function public.hq_boarding_save(jsonb) from public,anon,authentic
 grant execute on function public.hq_boarding_today_snapshot() to authenticated;
 grant execute on function public.hq_boarding_claim(text,uuid), public.hq_boarding_save(jsonb) to service_role;
 
--- Backstop when no dashboard is open. Skip recent or in-progress scans.
-select cron.schedule('paws-hq-boarding-warm','*/3 * * * *',$job$
-  with request as (
+-- Keep the cron command short because PostgreSQL stores it on each run.
+create or replace function hq_boarding_private.warm()
+returns bigint language sql set search_path='' as $$
+  with local_time as (
+    select now() at time zone 'America/New_York' as et
+  ), request as (
     update hq_boarding_private.counter set ticket=gen_random_uuid(),issued=now()
+    from local_time
     where singleton and public_key is not null
       and (started is null or started < now()-interval '2 minutes')
-      and (updated_at is null or updated_at <= now()-interval '9 minutes'
-        or snapshot->>'day'<>to_char(now() at time zone 'America/New_York','YYYY-MM-DD'))
+      and (issued is null or issued < date_trunc('minute',now()))
+      and (updated_at is null or updated_at < date_trunc('minute',now()))
+      and (
+        (et::time >= time '06:00' and et::time < time '20:00')
+        or (extract(minute from et)::integer % 3=0 and
+          (updated_at is null or updated_at <= now()-interval '9 minutes'
+            or snapshot->>'day'<>to_char(et,'YYYY-MM-DD')))
+      )
     returning ticket,public_key
   )
   select net.http_post(
@@ -81,5 +92,7 @@ select cron.schedule('paws-hq-boarding-warm','*/3 * * * *',$job$
     headers:=jsonb_build_object('Content-Type','application/json','Authorization','Bearer '||public_key,'apikey',public_key),
     body:=jsonb_build_object('ticket',ticket),timeout_milliseconds:=110000
   ) from request;
-$job$);
+$$;
+revoke all on function hq_boarding_private.warm() from public,anon,authenticated,service_role;
+select cron.schedule('paws-hq-boarding-warm','* * * * *','select hq_boarding_private.warm()');
 commit;

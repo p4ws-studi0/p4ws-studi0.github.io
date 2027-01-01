@@ -9,12 +9,15 @@
 
   const timeZone = 'America/New_York';
   const calendar = new Intl.DateTimeFormat('sv-SE', {timeZone});
+  const clock = new Intl.DateTimeFormat('en-US', {timeZone, hour:'2-digit', hourCycle:'h23'});
   const date = new Intl.DateTimeFormat('en-US', {timeZone, month:'short', day:'numeric', year:'numeric'});
   const today = () => calendar.format(Date.now());
-  const refreshMs = 5 * 60_000;
+  const pollMs = 60_000;
+  const refreshMs = 5 * pollMs;
   const maxAge = 15 * 60_000;
   let epoch = 0, userId = null, nextRefresh = 0, timer, expiry, retry;
   let revoked = false, away = false, shownDay = '', expiresAt = 0;
+  let liveCheck = null;
 
   function clear() {
     clearTimeout(expiry);
@@ -30,6 +33,7 @@
 
   function reset() {
     epoch++;
+    liveCheck = null;
     clearTimeout(timer);
     clearTimeout(retry);
     nextRefresh = 0;
@@ -73,6 +77,7 @@
       const {data, error, status} = result;
       if (status === 401 || status === 403) {
         epoch++;
+        liveCheck = null;
         return clear();
       }
       if (!error && data) render(data);
@@ -88,17 +93,23 @@
     if (shownDay && (shownDay !== day || now >= expiresAt)) clear();
     if (away || revoked || now < nextRefresh) return;
     // An Eastern day always starts on a UTC hour, even on DST weekends.
-    const delay = Math.min(refreshMs, 3_600_000 - now % 3_600_000);
-    const request = ++epoch;
+    const hour = Number(clock.format(now));
+    const interval = hour >= 6 && hour < 20 ? pollMs : refreshMs;
+    const delay = Math.min(interval, 3_600_000 - now % 3_600_000);
     clearTimeout(timer);
     clearTimeout(retry);
-    if (document.hidden) return clear();
+    if (document.hidden) return reset();
     nextRefresh = now + delay;
     timer = setTimeout(() => {
       nextRefresh = 0;
       void refresh();
     }, delay);
 
+    // Between full checks, use only the shared, staff-gated row. Keep in-flight scans valid.
+    if (liveCheck?.day === day && now < liveCheck.until) {
+      return snapshot(epoch, 0, liveCheck.approval);
+    }
+    const request = ++epoch;
     let approval;
     try {
       const {data:auth,error} = await supabaseClient.auth.getSession();
@@ -109,10 +120,11 @@
       userId = session.user.id;
       // The RPC independently checks active membership. Wait for both gates before painting.
       approval = ensureHqWorkspaceAccess(session);
-      if (!shownDay) void snapshot(request, 0, approval);
+      void snapshot(request, 0, approval);
       const access = await approval;
       if (request !== epoch) return;
       if (!access?.allowed) return clear();
+      liveCheck = {day, until: now + refreshMs, approval};
     } catch {
       if (request === epoch) clear();
       return;
@@ -123,6 +135,7 @@
       const status = error?.context?.status;
       if (status === 401 || status === 403 || day !== today()) {
         epoch++;
+        liveCheck = null;
         return clear();
       }
       if (error || !data) return;

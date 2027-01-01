@@ -118,6 +118,111 @@ test('a late snapshot cannot replace the live count or its coverage', async () =
   assert.equal(h.label(), label);
 });
 
+test('visible dashboards read the protected snapshot every minute and call the live function every five minutes', async () => {
+  const nextLive = deferred();
+  let cached = {data:snapshot}, live = {data:sample};
+  const h = harness({cached:() => cached,result:() => live});
+  await flush();
+  assert.equal(h.count.textContent, '10');
+  assert.equal(h.snapshots.length, 1);
+  assert.equal(h.requests.length, 1);
+  live = nextLive.promise;
+  for (let minute = 1; minute <= 5; minute++) {
+    const updatedAt = new Date(Date.parse(now) + minute * 60_000).toISOString();
+    const count = 10 + minute;
+    cached = {data:{...snapshot,updatedAt,count}};
+    h.setNow(updatedAt);
+    h.runTimers(60_000);
+    await flush();
+    assert.equal(h.count.textContent, String(count));
+    assert.equal(h.snapshots.length, 1 + minute);
+    assert.equal(h.snapshots[minute], 'hq_boarding_today_snapshot');
+    assert.equal(h.requests.length, minute === 5 ? 2 : 1);
+  }
+  assert.deepEqual(h.requests[1], {name:'hq-boarding-today',body:'{}'});
+  h.setNow('2027-01-06T18:05:10Z');
+  nextLive.resolve({data:{...sample,count:16,updatedAt:'2027-01-06T18:05:10Z'}});
+  await flush();
+  assert.equal(h.count.textContent, '16');
+});
+
+for (const [day, offset] of [
+  ['2027-01-06', '-05:00'], // Winter weekday
+  ['2027-03-14', '-04:00'], // Spring DST change, Sunday
+  ['2027-07-03', '-04:00'], // Summer Saturday
+  ['2027-11-07', '-05:00']  // Autumn DST change, Sunday
+]) {
+  test('Eastern polling switches at 6 AM and 8 PM on ' + day, async () => {
+    const at = clock => day + 'T' + clock + ':00' + offset;
+    async function checkSchedule(start, steps) {
+      let data = {...sample,day,updatedAt:at(start)};
+      const h = harness({at:data.updatedAt,cached:() => ({data}),result:() => ({data})});
+      await flush();
+      assert.equal(h.snapshots.length, 1);
+      assert.equal(h.requests.length, 1);
+      for (const [clock, minutes, liveCalls] of steps) {
+        const previousReads = h.snapshots.length;
+        data = {...data,updatedAt:at(clock),count:data.count + 1};
+        h.setNow(data.updatedAt);
+        h.runTimers(minutes * 60_000);
+        await flush();
+        assert.equal(h.count.textContent, String(data.count), clock);
+        assert.equal(h.snapshots.length, previousReads + 1, clock);
+        assert.equal(h.requests.length, liveCalls, clock);
+      }
+    }
+    // Shorten the last overnight interval to reach 6 AM exactly.
+    await checkSchedule('05:53', [['05:58',5,2], ['06:00',2,2], ['06:01',1,2]]);
+    await checkSchedule('19:58', [['19:59',1,1], ['20:00',1,1], ['20:05',5,2]]);
+  });
+}
+
+test('late minute poll replies cannot replace newer totals or restore a revoked dashboard', async () => {
+  const first = deferred(), third = deferred();
+  let cached = {data:snapshot};
+  const h = harness({cached:() => cached});
+  await flush();
+  async function poll(at, response) {
+    cached = response;
+    h.setNow(at);
+    h.runTimers(60_000);
+    await flush();
+  }
+  await poll('2027-01-06T18:01:00Z', first.promise);
+  await poll('2027-01-06T18:02:00Z', {data:{...snapshot,count:12,updatedAt:'2027-01-06T18:02:00Z'}});
+  assert.equal(h.count.textContent, '12');
+  first.resolve({data:{...snapshot,count:11,updatedAt:'2027-01-06T18:01:00Z'}});
+  await flush();
+  assert.equal(h.count.textContent, '12');
+  await poll('2027-01-06T18:03:00Z', third.promise);
+  assert.equal(h.snapshots.length, 4);
+  h.events['paws-access-revoked']();
+  assertEmpty(h);
+  third.resolve({data:{...snapshot,count:13,updatedAt:'2027-01-06T18:03:00Z'}});
+  await flush();
+  assertEmpty(h);
+  await poll('2027-01-06T18:05:00Z', {data:sample});
+  assert.equal(h.snapshots.length, 4);
+  assert.equal(h.requests.length, 1);
+  assertEmpty(h);
+});
+
+test('the minute poll clears the displayed count immediately on an explicit RPC denial', async () => {
+  for (const status of [401,403]) {
+    let cached = {data:snapshot};
+    const h = harness({cached:() => cached});
+    await flush();
+    assert.equal(h.count.textContent, '10');
+    cached = {data:null,error:{message:'denied'},status};
+    h.setNow('2027-01-06T18:01:00Z');
+    h.runTimers(60_000);
+    await flush();
+    assert.equal(h.snapshots.length, 2);
+    assert.equal(h.requests.length, 1);
+    assertEmpty(h);
+  }
+});
+
 test('pending shared work only polls the snapshot, then stops when fresh or signed out', async () => {
   for (const signOut of [false, true]) {
     let data = {...snapshot,updatedAt:'2027-01-06T17:50:00Z'};
@@ -192,6 +297,7 @@ test('a transient live error keeps a valid snapshot only until 15 minutes after 
     assert.equal(h.count.textContent, '6');
     h.setNow('2027-01-06T18:01:00Z');
     h.runTimers(60_000);
+    await flush();
     assertEmpty(h);
   }
 });
@@ -214,7 +320,7 @@ test('refresh updates the color in both directions and access removal clears it'
   for (const [count,updatedAt] of [[24,'2027-01-06T18:05:00Z'], [25,'2027-01-06T18:10:00Z']]) {
     result = {data:{...sample,count,updatedAt}};
     h.setNow(updatedAt);
-    h.runTimers(300_000);
+    h.runTimers(60_000);
     await flush();
     assert.equal(h.count.textContent, String(count));
     assert.equal(h.copy.textContent, 'Boarding reservations');
@@ -235,7 +341,7 @@ test('the visible caption uses singular wording for one booking and updates on r
   assert.match(h.label(), /1 boarding reservation created/i);
   result = {data:{...sample,count:2,leaders:null,updatedAt:'2027-01-06T18:05:00Z'}};
   h.setNow(result.data.updatedAt);
-  h.runTimers(300_000);
+  h.runTimers(60_000);
   await flush();
   assert.equal(h.count.textContent, '2');
   assert.equal(h.copy.textContent, 'Boarding reservations');
@@ -303,10 +409,10 @@ test('a transient five-minute refresh error preserves the displayed count withou
   const label = h.label();
   response = {error:new Error('oops')};
   h.setNow('2027-01-06T18:05:00Z');
-  h.runTimers(300_000);
+  h.runTimers(60_000);
   await flush();
   assert.equal(h.requests.length, 2);
-  assert.equal(h.snapshots.length, 1);
+  assert.equal(h.snapshots.length, 2);
   assert.equal(h.count.textContent, '10');
   assert.equal(h.copy.textContent, 'Boarding reservations');
   assert.equal(h.label(), label);
@@ -390,19 +496,28 @@ test('hidden tabs pause requests, and a stalled refresh cannot keep data past th
   const h = harness();
   await flush();
   h.context.document.hidden = true;
+  h.events.visibilitychange();
+  h.setNow('2027-01-06T18:01:00Z');
+  h.runTimers(60_000);
+  await flush();
+  assert.equal(h.snapshots.length, 1);
+  assert.equal(h.requests.length, 1);
   h.setNow('2027-01-06T18:05:00Z');
-  h.runTimers(300_000);
+  h.runTimers(60_000);
+  await flush();
   assertEmpty(h);
+  assert.equal(h.snapshots.length, 1);
   assert.equal(h.requests.length, 1);
   h.context.document.hidden = false;
   h.events.visibilitychange();
   await flush();
   assert.equal(h.requests.length, 2);
+  assert.equal(h.snapshots.length, 2);
   assert.equal(h.count.textContent, '10');
   const stalled = deferred();
   h.context.supabaseClient.functions.invoke = () => stalled.promise;
   h.setNow('2027-01-06T18:10:00Z');
-  h.runTimers(300_000);
+  h.runTimers(60_000);
   await flush();
   h.setNow('2027-01-06T18:15:00Z');
   h.runTimers(600_000);
@@ -416,7 +531,11 @@ test('a slow initial request stays invisible until a verified count is available
   const pending = deferred();
   const h = harness({result:pending.promise});
   await flush();
-  h.runTimers(350);
+  h.setNow('2027-01-06T18:01:00Z');
+  h.runTimers(60_000);
+  await flush();
+  assert.equal(h.snapshots.length, 2);
+  assert.equal(h.requests.length, 1);
   assertEmpty(h);
   pending.resolve({data:{...sample,through:'2028-01-05',leaders:null}});
   await flush();

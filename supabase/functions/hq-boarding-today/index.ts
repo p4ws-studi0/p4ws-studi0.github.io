@@ -81,10 +81,17 @@ async function standard(env: Env, request: typeof fetch, day: string, rows: Map<
       add(rows,{id:id(row.reservation_id),type,created,excluded});
     }
   }
-  // At most two reads in flight. A failed window invalidates the whole snapshot.
-  for (let i=0;i<days;i+=60) {
-    await Promise.all([windowStarting(i), i+30<days ? windowStarting(i+30) : undefined]);
+  // Keep both readers busy without waiting for pairs. Stop queuing on any failed window.
+  let next=0;
+  async function worker() {
+    while (next<days) {
+      const offset=next;
+      next+=30;
+      try { await windowStarting(offset); }
+      catch(error) { next=days; throw error; }
+    }
   }
+  await Promise.all([worker(),worker()]);
   return through;
 }
 

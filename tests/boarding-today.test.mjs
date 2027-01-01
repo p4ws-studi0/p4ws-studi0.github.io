@@ -45,6 +45,22 @@ test('staff API fetches adjacent 30-day stay windows, counts distinct newly book
   assert.equal((await summary()).count,3);assert.equal(dates.length,13);
 });
 
+test('a slow first month does not block the next window on the other reader',async()=>{
+  const slow=Promise.withResolvers();
+  const dates=[];
+  const get=createSummary({...env,GINGR_BOARDING_DAYS:'90'},async(_url,options)=>{
+    const start=options.body.get('start_date');
+    dates.push(start);
+    if (start===day) await slow.promise;
+    return Response.json([]);
+  },now);
+  const jobs=get();
+  await new Promise(resolve=>setImmediate(resolve));
+  slow.resolve();
+  assert.deepEqual(dates,[day,'2027-01-31','2027-03-02']);
+  assert.equal((await jobs).count,0);
+});
+
 test('Eastern creation dates, not arrivals, drive counts. Waitlist and cancelled stays are excluded',async()=>{
   const result=await standard([row(1),row('1'),row(2,{created_date:'2027-01-02T04:59:59Z'}),
     row(3,{created_date:'2027-01-02T05:00:00Z'}),row(4,{created_date:'2027-01-01T04:59:59Z'}),
