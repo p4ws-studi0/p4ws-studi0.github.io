@@ -21,6 +21,8 @@
 
   <link rel="stylesheet" href="styles.css">
 
+  <link rel="stylesheet" href="/assets/home-boarding.css?v=9">
+
   <link rel="stylesheet" href="/assets/home-tours.css?v=2">
 
   <link rel="stylesheet" href="/assets/home-slack.css?v=20261024a">
@@ -295,7 +297,7 @@
 
 
       <!-- HERO -->
-    <section class="mb-8">
+    <section class="home-welcome mb-8">
       <div class="max-w-3xl">
         <h1
           class="text-4xl md:text-5xl font-extrabold tracking-tight mb-3"
@@ -308,6 +310,13 @@
           class="opacity-70 text-base md:text-lg font-semibold transition-opacity duration-500"
         ></h2>
       </div>
+      <output id="homeBoardingWidget" class="home-boarding-wrap" aria-live="polite" aria-atomic="true" hidden>
+        <span id="homeBoardingCount" class="home-boarding"></span>
+        <span class="home-boarding-copy">
+          <span id="homeBoardingLabel">Boarding reservations</span>
+          <span>made today</span>
+        </span>
+      </output>
     </section>
 
 
@@ -2310,6 +2319,8 @@
   <script src="/assets/run-cards.js?v=20261017f" defer></script>
 
   <script src="/assets/tour-editor.js?v=20261020c" defer></script>
+
+  <script src="/assets/home-boarding.js?v=6" defer></script>
 
   <script src="/assets/home-tours.js?v=20261020c" defer></script>
 
