@@ -13,7 +13,7 @@
   const today = () => calendar.format(Date.now());
   const refreshMs = 5 * 60_000;
   const maxAge = 15 * 60_000;
-  let epoch = 0, userId = null, nextRefresh = 0, timer, expiry;
+  let epoch = 0, userId = null, nextRefresh = 0, timer, expiry, retry;
   let revoked = false, away = false, shownDay = '', expiresAt = 0;
 
   function clear() {
@@ -31,6 +31,7 @@
   function reset() {
     epoch++;
     clearTimeout(timer);
+    clearTimeout(retry);
     nextRefresh = 0;
     clear();
   }
@@ -39,12 +40,13 @@
     const updated = Date.parse(updatedAt);
     const age = Date.now() - updated;
     if (day !== today() || !Number.isSafeInteger(count) || count < 0 || !Number.isFinite(updated) ||
-        age >= maxAge || age < -60_000 || calendar.format(updated) !== day) return clear();
+        age >= maxAge || age < -60_000 || calendar.format(updated) !== day ||
+        updated + maxAge <= expiresAt) return;
 
     const start = Date.parse(day + 'T12:00:00Z');
     const partial = through !== null;
     const end = Date.parse(through + 'T12:00:00Z');
-    if (partial && (!Number.isFinite(end) || end < start || calendar.format(end) !== through)) return clear();
+    if (partial && (!Number.isFinite(end) || end < start || calendar.format(end) !== through)) return;
 
     const label = count === 1 ? 'reservation' : 'reservations';
     const range = partial ? 'for stays starting ' + date.formatRange(start, end) : 'across all stay dates';
@@ -62,6 +64,24 @@
     widget.hidden = false;
   }
 
+  // Read the staff-only aggregate without waiting for the Gingr scan. No browser storage.
+  async function snapshot(request, remaining, approval) {
+    if (request !== epoch || document.hidden) return;
+    try {
+      const [result, access] = await Promise.all([supabaseClient.rpc('hq_boarding_today_snapshot'), approval]);
+      if (request !== epoch || !access?.allowed) return;
+      const {data, error, status} = result;
+      if (status === 401 || status === 403) {
+        epoch++;
+        return clear();
+      }
+      if (!error && data) render(data);
+    } catch { /* The independent live request can still succeed. */ }
+    if (remaining && request === epoch && expiresAt < Date.now() + maxAge - refreshMs) {
+      retry = setTimeout(() => void snapshot(request, remaining - 1, approval), 15_000);
+    }
+  }
+
   async function refresh() {
     const now = Date.now();
     const day = today();
@@ -71,6 +91,7 @@
     const delay = Math.min(refreshMs, 3_600_000 - now % 3_600_000);
     const request = ++epoch;
     clearTimeout(timer);
+    clearTimeout(retry);
     if (document.hidden) return clear();
     nextRefresh = now + delay;
     timer = setTimeout(() => {
@@ -78,6 +99,7 @@
       void refresh();
     }, delay);
 
+    let approval;
     try {
       const {data:auth,error} = await supabaseClient.auth.getSession();
       if (request !== epoch) return;
@@ -85,15 +107,33 @@
       if (error || !session?.user?.id) return clear();
       if (userId !== session.user.id) clear();
       userId = session.user.id;
-      const access = await ensureHqWorkspaceAccess(session);
+      // The RPC independently checks active membership. Wait for both gates before painting.
+      approval = ensureHqWorkspaceAccess(session);
+      if (!shownDay) void snapshot(request, 0, approval);
+      const access = await approval;
       if (request !== epoch) return;
       if (!access?.allowed) return clear();
-      const result = await supabaseClient.functions.invoke('hq-boarding-today', {body:{}});
-      if (request !== epoch) return;
-      if (result.error || !result.data || day !== today()) return clear();
-      render(result.data);
     } catch {
       if (request === epoch) clear();
+      return;
+    }
+    try {
+      const {data, error} = await supabaseClient.functions.invoke('hq-boarding-today', {body:{}});
+      if (request !== epoch) return;
+      const status = error?.context?.status;
+      if (status === 401 || status === 403 || day !== today()) {
+        epoch++;
+        return clear();
+      }
+      if (error || !data) return;
+      if (data.pending) {
+        // Another device or the scheduler owns this scan. Only re-read the shared result.
+        retry = setTimeout(() => void snapshot(request, 5, approval), 15_000);
+      } else {
+        render(data);
+      }
+    } catch {
+      // Leave a valid count visible only until its original expiry.
     }
   }
 

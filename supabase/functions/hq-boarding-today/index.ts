@@ -165,6 +165,31 @@ export function createHandler(env: Env, request=fetch, now=Date.now) {
   const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info',
     'Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
   const deny=(status: number)=>new Response(null,{status,headers});
+  const service=env.SUPABASE_SERVICE_ROLE_KEY;
+  async function rpc(name:string, args:object) {
+    check(service);
+    const response=await request(project+'/rest/v1/rpc/hq_boarding_'+name,{
+      method:'POST',redirect:'error',signal:AbortSignal.timeout(6000),body:JSON.stringify(args),
+      headers:{apikey:service,Authorization:'Bearer '+service,'Content-Type':'application/json'}
+    });
+    check(response.ok);
+    return response.json();
+  }
+  async function shared(ticket:string|null) {
+    if (!service) return ticket ? deny(403) : Response.json(await summary(),{headers});
+    const state=await rpc('claim',{p_anon:env.SUPABASE_ANON_KEY,p_ticket:ticket});
+    if (!state) return deny(403);
+    if (state.refresh===true) {
+      // The database owns freshness. A retry after a failed save must scan again.
+      const fresh=await createSummary(env,request,now)();
+      check(await rpc('save',{p_snapshot:fresh})===true);
+      return ticket ? deny(204) : Response.json(fresh,{headers});
+    }
+    if (ticket) return deny(204);
+    if (state.pending || !state.snapshot) return Response.json({pending:true},{status:202,headers});
+    const {day,count,through,updatedAt}=state.snapshot;
+    return Response.json({day,count,through,updatedAt},{headers});
+  }
   return async (req: Request) => {
     if (req.headers.has('origin')&&req.headers.get('origin')!==origin) return deny(403);
     if (req.method==='OPTIONS') return deny(204);
@@ -174,8 +199,15 @@ export function createHandler(env: Env, request=fetch, now=Date.now) {
     if (!project || !apikey || !project.startsWith('https://')) return deny(503);
     if (Number(req.headers.get('Content-Length'))>128) return deny(400);
     const input=await req.json().catch(()=>null);
-    if (!input || typeof input!=='object' || Array.isArray(input) || Object.keys(input).length) return deny(400);
+    if (!input || typeof input!=='object' || Array.isArray(input)) return deny(400);
     try {
+      // Scheduled calls only warm the cache. The database consumes a single-use ticket.
+      if (Object.keys(input).length) {
+        if (Object.keys(input).length!==1 || typeof input.ticket!=='string' ||
+            !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(input.ticket)) return deny(400);
+        if (req.headers.has('origin') || !env.SUPABASE_ANON_KEY || bearer!=='Bearer '+env.SUPABASE_ANON_KEY) return deny(403);
+        return await shared(input.ticket);
+      }
       // Same live workspace membership check as the secure viewer, including cache hits.
       const result=await request(project+'/functions/v1/hq-workspace-access',{
         method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),body:'{}',
@@ -184,12 +216,12 @@ export function createHandler(env: Env, request=fetch, now=Date.now) {
       if (!result.ok) return deny(result.status===401||result.status===403?result.status:503);
       const access=await result.json();
       if (access?.success!==true || access.active!==true || !access.user_id) return deny(403);
-      return Response.json(await summary(),{headers});
+      return await shared(null);
     } catch(error) {return deny(error instanceof RateLimit?429:503);}
   };
 }
 if (typeof Deno!=='undefined') {
   const vars=['HQ_ORIGIN','SUPABASE_URL','SUPABASE_ANON_KEY','SUPABASE_PUBLISHABLE_KEY','GINGR_API_KEY','GINGR_SUBDOMAIN',
-    'GINGR_LOCATION_ID','GINGR_BOARDING_DAYS','GINGR_ORGANIZATION_API_KEY'];
+    'GINGR_LOCATION_ID','GINGR_BOARDING_DAYS','GINGR_ORGANIZATION_API_KEY','SUPABASE_SERVICE_ROLE_KEY'];
   Deno.serve(createHandler(Object.fromEntries(vars.map(k=>[k,Deno.env.get(k)]))));
 }

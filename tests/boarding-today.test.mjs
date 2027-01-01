@@ -137,3 +137,102 @@ test('HQ membership is required before each cache read. The response has no raw 
   assert.equal((await call()).status,200);
   approved=false;assert.equal((await call()).status,403);assert.equal(checks,3);assert.equal(reads,1);
 });
+
+const ticket='00000000-0000-4000-8000-000000000001';
+const securedEnv={...env,SUPABASE_SERVICE_ROLE_KEY:'private-service-test-key'};
+const snapshot={day,count:2,through:'2027-01-30',updatedAt:new Date(now()).toISOString()};
+const membership=env.SUPABASE_URL+'/functions/v1/hq-workspace-access';
+const claim=env.SUPABASE_URL+'/rest/v1/rpc/hq_boarding_claim';
+const save=env.SUPABASE_URL+'/rest/v1/rpc/hq_boarding_save';
+const reservations='https://pawspet.gingrapp.com/api/v1/reservations';
+
+function securedLookup(claimResult) {
+  const calls=[];
+  const handler=createHandler(securedEnv,async(url,init)=>{
+    const headers=new Headers(init.headers);
+    const body=String(init.body);
+    calls.push({url:String(url),headers,body,method:init.method});
+    switch(String(url)) {
+      case membership:
+        return Response.json({success:true,active:headers.get('authorization')==='Bearer caller',user_id:'member'});
+      case claim: return Response.json(claimResult);
+      case reservations:
+        return Response.json([row(11,{created_by:'private-staff'}),row(11),row(12),row(13,{cancelled:1})]);
+      case save: return Response.json(true);
+      default: throw new Error('unexpected request');
+    }
+  },now);
+  async function call(input={},token='caller',origin) {
+    const headers=new Headers({authorization:'Bearer '+token,'content-type':'application/json'});
+    if (origin) headers.set('origin',origin);
+    const response=await handler(new Request(env.SUPABASE_URL+'/functions/v1/hq-boarding-today',{
+      headers,method:'POST',body:JSON.stringify(input)
+    }));
+    const body=await response.text();
+    const output=JSON.stringify([...response.headers])+body;
+    assert.doesNotMatch(output,/private-service-test-key|staff-key|private-staff|reservation_id|Bearer caller/);
+    assert.ok(!output.includes(ticket));
+    for (const request of calls) {
+      const {url,headers,method,body}=request;
+      if (url===claim || url===save) {
+        assert.equal(method,'POST');
+        assert.equal(headers.get('apikey'),securedEnv.SUPABASE_SERVICE_ROLE_KEY);
+        assert.equal(headers.get('authorization'),'Bearer '+securedEnv.SUPABASE_SERVICE_ROLE_KEY);
+        assert.deepEqual(JSON.parse(body),url===claim
+          ? {p_anon:env.SUPABASE_ANON_KEY,p_ticket:input.ticket??null} : {p_snapshot:snapshot});
+      } else {
+        assert.ok(![url,JSON.stringify([...headers]),body].some(v=>v.includes(securedEnv.SUPABASE_SERVICE_ROLE_KEY)));
+        if (url===reservations) {
+          assert.equal(headers.has('authorization'),false);
+          assert.equal(new URLSearchParams(body).get('key'),env.GINGR_API_KEY);
+        }
+      }
+    }
+    return {status:response.status,body:body?JSON.parse(body):null,urls:calls.map(c=>c.url)};
+  }
+  return call;
+}
+
+test('shared refresh checks membership first and stores only the daily aggregate',async()=>{
+  const call=securedLookup({refresh:true});
+  assert.deepEqual(await call(),{status:200,body:snapshot,urls:[membership,claim,reservations,save]});
+});
+
+test('a new database claim after a failed write always collects a new snapshot',async()=>{
+  let time=now(), scans=0;
+  const handler=createHandler(securedEnv,async url=>{
+    if(url===membership) return Response.json({success:true,active:true,user_id:'member'});
+    if(url===claim) return Response.json({refresh:true});
+    if(url===reservations) return Response.json(++scans===1 ? [] : [row(1)]);
+    if(url===save) return Response.json(scans===2);
+    throw new Error('unexpected request');
+  },()=>time);
+  const call=()=>handler(new Request('https://project.example',{method:'POST',headers:{Authorization:'Bearer caller'},body:'{}'}));
+  assert.equal((await call()).status,503);
+  time+=121_000;
+  assert.equal((await (await call()).json()).count,1);
+  assert.equal(scans,2);
+});
+
+test('shared cache hits and pending refreshes check membership and do not refetch Gingr',async()=>{
+  for (const state of [{snapshot},{snapshot:null},{snapshot,pending:true}]) {
+    const call=securedLookup({refresh:false,...state});
+    const pending=!state.snapshot || state.pending;
+    assert.deepEqual(await call(),{status:pending?202:200,body:pending?{pending:true}:snapshot,urls:[membership,claim]});
+  }
+});
+
+test('a scheduled refresh needs a validated ticket, saves the total and returns no data',async()=>{
+  const valid=securedLookup({refresh:true});
+  assert.deepEqual(await valid({ticket},env.SUPABASE_ANON_KEY),{status:204,body:null,urls:[claim,reservations,save]});
+  const invalid=securedLookup(null);
+  assert.deepEqual(await invalid({ticket},env.SUPABASE_ANON_KEY),{status:403,body:null,urls:[claim]});
+});
+
+test('the public key alone, browser tickets and wrong cron credentials cannot bypass membership',async()=>{
+  for (const args of [[{},env.SUPABASE_ANON_KEY],[{ticket},env.SUPABASE_ANON_KEY,'https://hq.pawspet.com'],[{ticket},'caller']]) {
+    const {status,urls}=await securedLookup({refresh:true})(...args);
+    assert.ok([400,401,403].includes(status));
+    assert.ok(urls.every(url=>url===membership));
+  }
+});

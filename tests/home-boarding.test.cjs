@@ -8,8 +8,9 @@ const sample = {
   day: '2027-01-06', updatedAt: now, count: 10, through: null,
   leaders: [{name: 'Sam Lee', count: 4}]
 };
+const snapshot = {day:sample.day, updatedAt:'2027-01-06T17:58:00Z', count:6, through:'2028-01-05'};
 
-function harness({at = now, result = {data: sample}, allowed = true, signedIn = true} = {}) {
+function harness({at = now, result = {data: sample}, cached = {data:null}, allowed = true, signedIn = true} = {}) {
   const h = environment({html, at});
   const count = h.get('homeBoardingCount');
   const widget = h.get('homeBoardingWidget');
@@ -24,9 +25,13 @@ function harness({at = now, result = {data: sample}, allowed = true, signedIn = 
   widget.removeAttribute = name => { delete widget.attributes[name]; };
   const events = {};
   h.window.addEventListener = h.context.document.addEventListener = (name, callback) => { events[name] = callback; };
-  const requests = [];
+  const requests = [], snapshots = [];
   if (!signedIn) h.api.session = null;
-  h.context.ensureHqWorkspaceAccess = async session => ({allowed, userId: session.user.id});
+  h.context.ensureHqWorkspaceAccess = async session => ({allowed:await allowed, userId: session.user.id});
+  h.context.supabaseClient.rpc = async name => {
+    snapshots.push(name);
+    return typeof cached === 'function' ? cached() : cached;
+  };
   h.context.supabaseClient.functions = {
     async invoke(name, options) {
       requests.push({name, body: JSON.stringify(options.body)});
@@ -34,7 +39,7 @@ function harness({at = now, result = {data: sample}, allowed = true, signedIn = 
     }
   };
   h.evaluate(source, 'assets/home-boarding.js');
-  return {...h, widget, count, copy, requests, events, label: () => widget.attributes['aria-label'] || ''};
+  return {...h, widget, count, copy, requests, snapshots, events, label: () => widget.attributes['aria-label'] || ''};
 }
 
 function assertEmpty(h) {
@@ -57,7 +62,7 @@ test('the welcome section displays an authorized count and caption without hover
   assert.match(output, /<span class="home-boarding-copy">\s*<span id="homeBoardingLabel">Boarding reservations<\/span>\s*<span>made today<\/span>\s*<\/span>/);
   assert.doesNotMatch(hero, /<canvas|<details|<summary|<button|tabindex=|title=|tooltip|homeBoarding(?:Tip|Highlight|Leaders|Coverage)/i);
   assert.match(html, /home-boarding\.css/);
-  assert.ok(html.indexOf('/assets/home-boarding.js') > html.indexOf('/script.js'));
+  assert.ok(html.indexOf('<script src="/assets/home-boarding.js') > html.indexOf('/script.js'));
   assert.doesNotMatch(source, /innerHTML|localStorage|sessionStorage|gingrapp|Connect Gingr|homeBoardingTip/i);
   const css = read(path.join(__dirname, '..', 'assets/home-boarding.css'));
   assert.doesNotMatch(css, /:hover|:focus|tooltip|home-boarding-tip|cursor:\s*pointer/i);
@@ -74,6 +79,121 @@ test('the welcome section displays an authorized count and caption without hover
   assert.doesNotMatch(h.label(), /Sam Lee/);
   for (const node of [h.widget, h.count, h.copy]) assert.deepEqual(Object.keys(node.events), []);
   assert.equal(h.events.keydown, undefined);
+});
+
+test('the protected snapshot starts alongside approval, but displays only after access is granted', async () => {
+  for (const count of [0, 1, 6]) {
+    const approval = deferred(), live = deferred();
+    const h = harness({allowed:approval.promise, cached:{data:{...snapshot,count}}, result:live.promise});
+    await flush();
+    assertEmpty(h);
+    assert.deepEqual(h.snapshots, ['hq_boarding_today_snapshot']);
+    assert.deepEqual(h.requests, []);
+    approval.resolve(true);
+    await flush();
+    assert.deepEqual(h.snapshots, ['hq_boarding_today_snapshot']);
+    assert.deepEqual(h.requests, [{name:'hq-boarding-today',body:'{}'}]);
+    assert.equal(h.widget.hidden, false);
+    assert.equal(h.count.textContent, String(count));
+    assert.equal(h.copy.textContent, count === 1 ? 'Boarding reservation' : 'Boarding reservations');
+    assert.match(h.label(), /Jan(?:uary)? 5, 2028|2028-01-05/);
+    live.resolve({data:sample});
+    await flush();
+    assert.equal(h.count.textContent, '10');
+    assert.equal(h.copy.textContent, 'Boarding reservations');
+    assert.match(h.label(), /all stay dates/i);
+  }
+});
+
+test('a late snapshot cannot replace the live count or its coverage', async () => {
+  const cache = deferred();
+  const h = harness({cached:cache.promise});
+  await flush();
+  assert.equal(h.snapshots.length, 1);
+  assert.equal(h.count.textContent, '10');
+  const label = h.label();
+  cache.resolve({data:snapshot});
+  await flush();
+  assert.equal(h.count.textContent, '10');
+  assert.equal(h.label(), label);
+});
+
+test('pending shared work only polls the snapshot, then stops when fresh or signed out', async () => {
+  for (const signOut of [false, true]) {
+    let data = {...snapshot,updatedAt:'2027-01-06T17:50:00Z'};
+    const h = harness({cached:() => ({data}),result:{data:{pending:true}}});
+    await flush();
+    assert.equal(h.count.textContent, '6');
+    h.setNow('2027-01-06T18:00:15Z');
+    h.runTimers(15_000);
+    await flush();
+    assert.equal(h.count.textContent, '6');
+    assert.equal(h.snapshots.length, 2);
+    if (signOut) h.signOut();
+    data = sample;
+    h.setNow('2027-01-06T18:00:30Z');
+    h.runTimers(15_000);
+    await flush();
+    h.runTimers(15_000);
+    await flush();
+    assert.equal(h.requests.length, 1);
+    assert.equal(h.snapshots.length, signOut ? 2 : 3);
+    if (signOut) assertEmpty(h);
+    else assert.equal(h.count.textContent, '10');
+  }
+});
+
+test('absent, failed, malformed or expired snapshots stay hidden and never block the live total', async () => {
+  for (const cached of [
+    {data:null}, {data:snapshot,error:new Error('RPC unavailable')}, () => Promise.reject(new Error('offline')),
+    ...[{count:-1}, {count:'6'}, {through:'2027-02-31'}, {day:'2027-01-05'},
+      {updatedAt:'2027-01-06T17:45:00Z'}, {updatedAt:'2027-01-06T17:35:00Z'}]
+      .map(fields => ({data:{...snapshot,...fields}}))
+  ]) {
+    const live = deferred();
+    const h = harness({cached,result:live.promise});
+    await flush();
+    assertEmpty(h);
+    assert.equal(h.requests.length, 1);
+    live.resolve({data:sample});
+    await flush();
+    assert.equal(h.count.textContent, '10');
+  }
+});
+
+test('an explicit access denial clears cached counts and blocks late snapshots', async () => {
+  for (const status of [401,403]) {
+    for (const cacheFirst of [true,false]) {
+      const cache = deferred(), live = deferred();
+      const h = harness({cached:cache.promise, result:live.promise});
+      await flush();
+      if (cacheFirst) {
+        cache.resolve({data:snapshot});
+        await flush();
+        assert.equal(h.count.textContent, '6');
+      }
+      live.resolve({data:null,error:{context:{status}}});
+      await flush();
+      assertEmpty(h);
+      if (!cacheFirst) {
+        cache.resolve({data:snapshot});
+        await flush();
+        assertEmpty(h);
+      }
+    }
+  }
+});
+
+test('a transient live error keeps a valid snapshot only until 15 minutes after its own timestamp', async () => {
+  for (const result of [{error:{context:{status:503}}}, () => Promise.reject(new Error('offline'))]) {
+    const cached = {data:{...snapshot, updatedAt:'2027-01-06T17:46:00Z'}};
+    const h = harness({cached,result});
+    await flush();
+    assert.equal(h.count.textContent, '6');
+    h.setNow('2027-01-06T18:01:00Z');
+    h.runTimers(60_000);
+    assertEmpty(h);
+  }
 });
 
 test('the gradient changes with every booking through 25 and stays warm above 25', async () => {
@@ -154,10 +274,11 @@ test('names and untrusted attribution fields never reach the display or accessib
 
 test('access and connection failures, invalid dates, count errors and stale data fail quietly', async () => {
   for (const opts of [{allowed:false},{signedIn:false}]) {
-    const h = harness(opts);
+    const h = harness({...opts,cached:{data:snapshot}});
     await flush();
     assertEmpty(h);
     assert.equal(h.requests.length, 0);
+    assert.equal(h.snapshots.length, opts.signedIn === false ? 0 : 1);
   }
   for (const result of [
     {data:sample,error:{context:{status:403}}}, {data:null}, () => Promise.reject(new Error('offline')),
@@ -171,7 +292,7 @@ test('access and connection failures, invalid dates, count errors and stale data
   }
 });
 
-test('a failed five-minute refresh clears count, caption and accessible label', async () => {
+test('a transient five-minute refresh error preserves the displayed count without extending its expiry', async () => {
   let response = {data:sample};
   const h = harness({result:() => response});
   await flush();
@@ -179,11 +300,18 @@ test('a failed five-minute refresh clears count, caption and accessible label', 
   h.events.visibilitychange();
   await flush();
   assert.equal(h.requests.length, 1);
+  const label = h.label();
   response = {error:new Error('oops')};
   h.setNow('2027-01-06T18:05:00Z');
   h.runTimers(300_000);
   await flush();
   assert.equal(h.requests.length, 2);
+  assert.equal(h.snapshots.length, 1);
+  assert.equal(h.count.textContent, '10');
+  assert.equal(h.copy.textContent, 'Boarding reservations');
+  assert.equal(h.label(), label);
+  h.setNow('2027-01-06T18:15:00Z');
+  h.runTimers(900_000);
   assertEmpty(h);
 });
 
@@ -192,7 +320,7 @@ test('Eastern midnight clears old data immediately even while a new request is p
   const prior = {...sample,updatedAt:at,day:'2027-07-02'};
   const next = deferred();
   let response = {data:prior};
-  const h = harness({at,result:() => response});
+  const h = harness({at,cached:{data:prior},result:() => response});
   await flush();
   assert.equal(h.count.textContent, '10');
   h.setNow('2027-07-03T04:00:00Z');
@@ -204,16 +332,20 @@ test('Eastern midnight clears old data immediately even while a new request is p
   await flush();
   assertEmpty(h);
   assert.equal(h.requests.length, 2);
+  assert.equal(h.snapshots.length, 2);
 });
 
 test('sign-out, page hide and access removal invalidate delayed responses and restore safely', async () => {
   for (const event of ['signOut','pagehide','paws-access-revoked']) {
-    const pending = deferred();
+    const pending = deferred(), cache = deferred();
     let result = pending.promise;
-    const h = harness({result:() => result});
+    const h = harness({cached:cache.promise,result:() => result});
     await flush();
     if (event === 'signOut') h.signOut();
     else h.events[event]();
+    cache.resolve({data:snapshot});
+    await flush();
+    assertEmpty(h);
     pending.resolve({data:sample});
     await flush();
     assertEmpty(h);
@@ -228,19 +360,24 @@ test('sign-out, page hide and access removal invalidate delayed responses and re
   }
 });
 
-test('account changes clear the previous count before re-checking the new session', async () => {
-  let result = {data:sample};
-  const h = harness({result:() => result});
+test('account changes clear a cached count and ignore late results from the previous session', async () => {
+  const previous = deferred(), next = deferred();
+  let result = previous.promise, cached = {data:snapshot};
+  const h = harness({cached:() => cached,result:() => result});
   await flush();
-  assert.equal(h.count.textContent, '10');
-  const next = deferred();
+  assert.equal(h.count.textContent, '6');
   result = next.promise;
+  cached = {data:null};
   h.api.session = {user:{id:'staff-2'}};
   h.api.authCallbacks[0]('SIGNED_IN', h.api.session);
   assertEmpty(h);
   h.runTimers(0);
   await flush();
   assert.equal(h.requests.length, 2);
+  assert.equal(h.snapshots.length, 2);
+  previous.resolve({data:sample});
+  await flush();
+  assertEmpty(h);
   next.resolve({data:{...sample,leaders:null,count:7}});
   await flush();
   assert.equal(h.count.textContent, '7');

@@ -1,6 +1,8 @@
 # Boarding booked today
 
-The homepage reads one aggregate from `hq-boarding-today`. It requires the current HQ session and a positive membership check from `hq-workspace-access`, including on cache hits. Keep JWT verification enabled. The function takes an empty JSON object. Staff cannot choose the date, location, API host or credentials. No database migration or Gingr write is involved.
+The homepage reads the last complete aggregate from `hq_boarding_today_snapshot()` while it checks HQ membership. The database independently requires active staff membership. The widget waits for approval before displaying the result. It never stores a copy in browser storage.
+
+The browser also calls `hq-boarding-today` with an empty JSON object. This requires a live membership check through `hq-workspace-access`, including on cache hits. Keep JWT verification enabled. Staff cannot choose the date, location, API host or credentials. The widget only reads from Gingr.
 
 ## Counting
 
@@ -12,4 +14,8 @@ Each distinct reservation ID for cat boarding (7), standard dog boarding (20) or
 
 ## Operations
 
-Run `node --test tests/boarding-today.test.mjs tests/home-boarding.test.cjs` with Node 24. Deploy the edge function before the homepage. The app never depends on a successful widget request. A cold 365-day staff lookup took about one minute locally. Each warm server instance coalesces concurrent requests and caches only the aggregate for five minutes. The cache is not shared across cold starts or regions. Check provider volume before a wider rollout. An expired day or failed refresh clears the display.
+Run `node --test tests/boarding-today.test.mjs tests/home-boarding.test.cjs` with Node 24. Install `boarding-today-setup.sql` in the HQ project with pg_cron and pg_net enabled, deploy the edge function, then publish the homepage. The first authorized request starts a full scan and supplies the project's public anon key for scheduled requests. The Gingr and service keys stay in the edge runtime.
+
+- A private singleton holds the last complete aggregate. Only the service role can claim a two-minute refresh lease or write the result. While a refresh runs, other clients poll the read-only snapshot. Open dashboards check every five minutes.
+- The `paws-hq-boarding-warm` job checks every three minutes. It only requests a scan after an Eastern date change or when the last count is at least nine minutes old, skipping a scan already in progress. Each scheduled call uses a single-use ticket valid for 90 seconds, and receives no count. In normal idle operation this amounts to one 13-request scan about every 9–12 minutes. Pausing this job leaves dashboard-initiated refreshes intact.
+- Missing, expired and previous-day counts stay hidden. A failed scan does not replace a good total with zero or reset its 15-minute expiry. Access denial clears the display immediately. Without a usable snapshot, including just after midnight, a full scan can take about one minute. Other homepage features load independently.
